@@ -1,0 +1,30 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json",
+  "author": "https://github.com/T92T1914",
+  "timestamp": "2026-12-06T06:36:00Z",
+  "last_updated": "2026-12-06T06:36:00Z",
+  "version": 1,
+  "tooling": "Statements are written by hand. tools/vulnerability_gate.py reads them in the pull request check.",
+  "statements": [
+    {
+      "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json#opentelemetry-api-1.45.1-GHSA-mf5v-w3w3-f6cg",
+      "version": 1,
+      "timestamp": "2026-12-06T06:36:00Z",
+      "last_updated": "2026-12-06T06:36:00Z",
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-mf5v-w3w3-f6cg",
+        "name": "GHSA-mf5v-w3w3-f6cg",
+        "aliases": ["CVE-2026-126360"]
+      },
+      "products": [
+        {
+          "@id": "pkg:github/t92t1914/shipment-exception-workspace",
+          "subcomponents": [{ "@id": "pkg:pypi/opentelemetry-api@1.45.1" }]
+        }
+      ],
+      "status": "under_investigation",
+      "status_notes": "pip-audit reported this advisory for the locked version on December 3, 2026. It concerns the regular expression in TraceContextTextMapPropagator.extract(), which reads the traceparent header. The application does not import OpenTelemetry itself. FastAPI 0.161.1 depends on it and calls the propagator from its own telemetry middleware. Whether a request to this application can reach that call is not settled yet, so this statement holds the finding until the triage gives it a final status."
+    }
+  ]
+}

@@ -155,3 +155,41 @@ jobs:
           path: ${{ runner.temp }}/sbom
           retention-days: 14
           if-no-files-found: error
+
+  vulnerability-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.3'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install the Python scanner, outside the project and for this job only
+        run: |
+          python -m venv "$RUNNER_TEMP/scan-env"
+          "$RUNNER_TEMP/scan-env/bin/python" -m pip install pip-audit==2.10.1
+      - name: Gate the locked versions on the committed VEX statements
+        run: python tools/vulnerability_gate.py --pip-audit "$RUNNER_TEMP/scan-env/bin/pip-audit" --out "$RUNNER_TEMP/vulnerabilities/locked"
+      - name: Removed guard, every VEX statement taken out, must be refused
+        if: ${{ !cancelled() }}
+        run: python tools/vulnerability_gate.py --pip-audit "$RUNNER_TEMP/scan-env/bin/pip-audit" --out "$RUNNER_TEMP/vulnerabilities/without-statements" --without-statements --expect-all-untriaged
+      - name: Removed guard, a vulnerable Python pin planted, must be refused
+        if: ${{ !cancelled() }}
+        run: python tools/vulnerability_gate.py --pip-audit "$RUNNER_TEMP/scan-env/bin/pip-audit" --out "$RUNNER_TEMP/vulnerabilities/planted-python" --plant-python h11==0.14.0 --expect-untriaged pkg:pypi/h11@0.14.0
+      - name: Removed guard, a vulnerable npm pin planted, must be refused
+        if: ${{ !cancelled() }}
+        run: python tools/vulnerability_gate.py --pip-audit "$RUNNER_TEMP/scan-env/bin/pip-audit" --out "$RUNNER_TEMP/vulnerabilities/planted-npm" --plant-npm postcss@8.4.30 --expect-untriaged pkg:npm/postcss@8.4.30
+      - name: Preserve the scanner output and the verdicts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vulnerabilities
+          path: ${{ runner.temp }}/vulnerabilities
+          retention-days: 14
+          if-no-files-found: error
