@@ -2,7 +2,7 @@
 
 This page lists the practices of NIST SP 800-218, the Secure Software Development Framework version 1.1, for which this repository holds evidence, and the ones for which it holds none. It is a map from a practice to a file or a check. It is not an attestation, and it does not claim conformance with the framework. One person maintains the repository, so every practice that needs a second party or a separate team is listed as having no evidence.
 
-Each row names what exists today. A check counts only for the revision it ran against. See the [verification record](VERIFICATION.md) for the revisions.
+Practice names are shortened from the framework's titles. Each row names what exists today. A check counts only for the revision it ran against. See the [verification record](VERIFICATION.md) for the revisions.
 
 ## Practices with evidence
 
@@ -13,7 +13,7 @@ Each row names what exists today. A check counts only for the revision it ran ag
 | PO.4 Define criteria for software security checks | The [vulnerability gate](vulnerability-gate.md) states which findings pass and which fail. The finish line of each step is a check that can be run. | The 30 day limit on an open investigation is the maintainer's own rule. |
 | PS.3 Archive and protect each release | The GitHub release for each version holds the wheel, the lock file and a checksum file. The [install guide](install.md) tells the reader to compare the checksum. | A checksum identifies bytes and not a trustworthy publisher. The release is not signed. |
 | PW.1 Design software to meet security requirements | [Design](DESIGN.md) explains the authorization and transaction boundaries. Each threat row ties to a test that runs with its guard removed where a guard exists. | The design has not been reviewed by anyone else. |
-| PW.4 Reuse existing, well secured software | Password hashing uses Argon2id through `argon2-cffi`. The [SBOM](SBOM.md) lists every locked component. | A locked version is not a judgment that the package is well secured. |
+| PW.4 Reuse existing, well secured software | Password hashing uses Argon2id through `argon2-cffi`. The `sbom` job builds a CycloneDX document from each lock file, as the [SBOM page](SBOM.md) describes. | A locked version is not a judgment that the package is well secured. |
 | PW.5 Create source code by adhering to secure coding practices | Queries are parameterized, and `tests/test_queue.py` and `tests/test_api.py` pass SQL and markup as search and resolution text. `tests/test_stored_credentials.py` checks that no password is stored as plain text. | No coding standard document exists. |
 | PW.8 Test executable code | The pull request check runs the database tests against PostgreSQL 18.1, the concurrent history check and the browser tests in isolated Chromium. | The [limits](LIMITATIONS.md) list what the tests do not reach. |
 | PW.9 Configure software to have secure settings by default | The session cookie is HttpOnly and SameSite Strict, and writes require the exact origin and a CSRF token. Both are asserted in `tests/test_api.py`. | Production hardening of a host is outside the repository. |
