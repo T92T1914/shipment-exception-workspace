@@ -53,4 +53,4 @@ The npm document lists 71 components and the Python document lists 34.
 
 It lists the packages named in the two lock files, including the development tools that the frontend lock pins. It does not list the Python or Node interpreters, the PostgreSQL image used in the workflow, the GitHub Actions the workflow runs, the browser that the tests download, or system packages on the runner. It does not describe the built wheel, which imports its Python dependencies and embeds React from the npm lock. The two SBOM tools themselves are pinned by version only. Their own dependencies are not locked, so a rebuild of this job can use different tool internals while producing the same kind of document.
 
-Nothing here scans for vulnerabilities. The gate that does, and the VEX statements it depends on, are the next steps of this work and are not in this change.
+The `sbom` job scans nothing for vulnerabilities. The job `vulnerability-gate` does that, against the same two lock files, and judges each finding against the statements in `docs/vex.openvex.json`, as the [vulnerability gate page](vulnerability-gate.md) describes.
