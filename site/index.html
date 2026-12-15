@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to the project</a>
 <header>
   <div class="intro">
-    <p class="eyebrow">Versioned edits and safe retries</p>
+    <p class="eyebrow">Synthetic shipment workflow</p>
     <h1>Change a shipment record without losing its history.</h1>
     <p class="lead">Shipment Exception Workspace is a small React, Python and PostgreSQL application for creating, finding, assigning and resolving synthetic exceptions. Its useful question is what happens when two edits compete or a committed response disappears.</p>
   </div>
@@ -39,7 +39,7 @@
           <img src="workflow-obscur-wide.png" width="2378" height="1226" alt="Synthetic intake creates version 1 and Sam assignment reaches version 2. Casey assignment commits version 3, one history event and a saved receipt together. A matching authorized retry adds no event. Resolution later reaches version 4.">
         </picture>
       </a>
-      <figcaption>The sequence from the example below, drawn from the <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/DESIGN.md">transaction and access design</a>. It is an illustration, not a recorded run or a measurement. <a href="workflow-obscur-narrow.svg">Open the narrow SVG</a>.</figcaption>
+      <figcaption>The sequence from the example below, drawn from the implemented <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/DESIGN.md">transaction and access design</a> and the installed walkthrough. It is not a new application run or a performance measurement. <a href="workflow-obscur-narrow.svg">Open the narrow SVG</a>.</figcaption>
     </figure>
     <p>The server checks the current session, organization and operator role. A successful change updates the record, inserts its history event and saves a receipt of its response in one transaction. The expected version prevents an older edit from overwriting a newer one. A reviewer can inspect records but cannot make business changes.</p>
   </section>
@@ -52,11 +52,11 @@
       <li>Retry the kept request on purpose, with its original key and body. Current access still has to be valid. The saved response returns without another assignment event.</li>
       <li>Resolve the record, reaching version 4. Its four events remain visible after reload.</li>
     </ol>
-    <p>The saved response describes the record as it was when the change committed. A separate refresh reads any later changes. Signing in again or recovering access never resends a change on its own, and discarding a request whose result is unknown cannot undo a commit.</p>
-    <p><a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/operator-walkthrough.md">Inspect the executed operator walkthrough and capture identity</a>.</p>
+    <p>The saved response describes the record as it was when the change committed. A separate refresh reads any later changes. Recovering a session or access does not automatically resend a change, and discarding a request whose result is unknown cannot undo a commit.</p>
+    <p><a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/operator-walkthrough.md">Read the operator walkthrough and where its capture came from</a>.</p>
     <figure class="capture">
       <a href="operator-05-narrow-resolved.png"><img src="operator-05-narrow-resolved.png" width="390" height="1792" loading="lazy" alt="Capture of the installed v0.9.0 operator walkthrough in the dark appearance, showing the resolved version 4 synthetic record and four history events."></a>
-      <figcaption>Dark capture of the installed v0.9.0 operator walkthrough, kept as it was taken. The walkthrough page lists its <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/operator-walkthrough.md#capture-identity-and-limits">source, package file and limits</a>, which are separate from later versions and the public demo.</figcaption>
+      <figcaption>Accepted dark capture from the installed v0.9.0 operator walkthrough, kept without recoloring. The walkthrough page lists its <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/67d10a531371b1f37b8dfbb7d4ed4fa5bdd3093c/docs/operator-walkthrough.md#capture-identity-and-limits">source, package file and execution limits</a>, which are separate from later versions and the public demo.</figcaption>
     </figure>
   </section>
   <section id="run" aria-labelledby="run-title">
@@ -67,19 +67,19 @@
       <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/hosted-demo.md">Hosted demo checks and limits</a>
       <a href="https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1">Download v0.9.1</a>
       <a href="https://github.com/T92T1914/shipment-exception-workspace/releases/download/v0.9.1/INSTALL-v0.9.1.md">v0.9.1 installation guide</a>
-      <a href="https://github.com/T92T1914/shipment-exception-workspace/tree/e631e638a4e73f7a8104fababc753f5761fd930c">Accepted v0.9.1 application source</a>
+      <a href="https://github.com/T92T1914/shipment-exception-workspace/tree/e631e638a4e73f7a8104fababc753f5761fd930c">Accepted v0.9.1 source code</a>
       <a href="https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1">Release verification and limits</a>
     </div>
   </section>
   <section id="limits" class="panel" aria-labelledby="limits-title">
     <h2 id="limits-title">What the result establishes.</h2>
     <p>Through the installed application with synthetic data, the project shows access limited to one organization, separate operator and reviewer roles, refused edits on version conflicts, a history written in the same transaction as each change, and recovery of a lost response by an explicit retry. Each test and capture records the source and environment it ran against.</p>
-    <p>It has no carrier integration, no operational users and no production qualification. On October 27, 2026 the separate hosted demo passed a limited set of checks: HTTPS, server refusal of changes from the reviewer account, desktop and narrow layouts, and a restart of the instance. Its history is synthetic sample data. At 390 pixels with the text size doubled, the content reflows but headings can wrap awkwardly and the page becomes long. None of this is a full accessibility or security review. GitHub Pages hosts this page. Render hosts the demo application and its database.</p>
+    <p>It has no carrier integration, no operational users and no production qualification. On October 27, 2026 the separate hosted demo passed a limited set of checks: HTTPS, server refusal of changes from the reviewer account, desktop and narrow layouts, and a restart of the instance. Its history is synthetic sample data. At 390 pixels with the text size doubled, the content reflows but headings can wrap awkwardly and the page becomes long. These checks are not a full accessibility or security acceptance. GitHub Pages hosts this page. Render hosts the demo application and its database.</p>
     <p>An earlier <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/b2ff568e49ef037a7a585f0ee39be79a11d81f6f/docs/backup-and-restore.md">backup and restore test</a> on a trusted local Windows machine with PostgreSQL 18.1 used v0.8.0, and its result stays tied to that version. It is not a production disaster recovery qualification.</p>
   </section>
 </main>
 <footer>
-  <p><a href="https://github.com/T92T1914">Return to the portfolio</a> · <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/workflow-explainer.md#how-this-page-and-its-figure-are-built">How this page and its figure are built</a> · <a href="workflow-rendering.json">Figure build record</a> · <a href="build-info.json">Published source and file identities</a></p>
+  <p><a href="https://github.com/T92T1914">Return to the portfolio</a> · <a href="https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/workflow-explainer.md#how-this-page-and-its-figure-are-built">How this page and its figure are built</a> · <a href="workflow-rendering.json">Figure build record</a> · <a href="build-info.json">Published source and file record</a></p>
 </footer>
 </body>
 </html>
