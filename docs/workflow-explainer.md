@@ -53,3 +53,13 @@ exports, provenance and original dark capture. It does not import FastAPI,
 connect to PostgreSQL, copy an environment or run fixture provisioning. The
 ordinary application and its separately unfinished hosting route retain their
 own setup and acceptance requirements.
+
+## How this page and its figure are built
+
+The page opens in the Obscur appearance with no JavaScript. A saved choice of
+Clair or Auto takes priority once the script runs. The text uses Inter when it
+is installed on the reader's computer and the system sans serif font otherwise,
+so the page downloads no font file. The Inter glyphs in the figure were drawn
+into its exports when they were rendered, and the
+[rendering record](workflow-rendering.json) keeps the source, font and output
+identities.
