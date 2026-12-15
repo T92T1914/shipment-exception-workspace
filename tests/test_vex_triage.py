@@ -53,12 +53,18 @@ def test_the_application_adds_only_its_own_middleware():
     source = (ROOT / "src/shipment_workspace/app.py").read_text(encoding="utf-8")
     added = re.findall(r"add_middleware\(\s*([A-Za-z_][\w.]*)", source)
     assert sorted(added) == ["BodyLimit", "PublicBoundary"]
+    assert not re.search(r"\bmiddleware\s*=|user_middleware", source), "middleware must be added only through add_middleware"
 
 
 def test_no_package_that_could_set_a_tracer_provider_is_locked():
     locked = {m.group(1).lower() for m in re.finditer(r"^([A-Za-z0-9_.-]+)==", LOCK, re.MULTILINE)}
     assert "opentelemetry-api" in locked, "the statement is about a locked version, so the lock must still hold it"
     assert not {name for name in locked if name.startswith("opentelemetry") and name != "opentelemetry-api"}
+
+
+def test_uvicorn_parses_requests_with_h11_because_httptools_is_not_locked():
+    locked = {m.group(1).lower() for m in re.finditer(r"^([A-Za-z0-9_.-]+)==", LOCK, re.MULTILINE)}
+    assert "h11" in locked and "httptools" not in locked
 
 
 def test_the_locked_version_is_the_one_the_statement_covers():
@@ -83,16 +89,27 @@ def test_fastapi_does_not_extract_trace_context_while_no_tracer_provider_is_set(
     assert calls == []
 
 
-def test_the_spy_would_see_an_extract_call():
-    """Without this the test above could pass because the spy is not wired in."""
-    seen = []
+def test_the_same_spy_sees_fastapi_call_extract_once_a_tracer_provider_is_set(monkeypatch):
+    """Positive control. Without it the test above could pass because the spy is not wired in."""
+    from opentelemetry import trace
+
+    class Provider(trace.TracerProvider):
+        def get_tracer(self, *args, **kwargs):
+            return trace.NoOpTracer()
+
+    calls = []
     real = propagate.extract
-    propagate.extract = lambda *a, **k: seen.append(a) or real(*a, **k)
-    try:
-        propagate.extract({"traceparent": TRACEPARENT})
-    finally:
-        propagate.extract = real
-    assert len(seen) == 1
+    monkeypatch.setattr(propagate, "extract", lambda *a, **k: calls.append(a) or real(*a, **k))
+    app = FastAPI()
+
+    @app.get("/ping")
+    def ping():
+        return {"ok": True}
+
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: Provider())
+    response = TestClient(app).get("/ping", headers={"traceparent": TRACEPARENT})
+    assert response.status_code == 200
+    assert len(calls) == 1
 
 
 def test_http_parser_never_passes_a_newline_in_a_header_value():
