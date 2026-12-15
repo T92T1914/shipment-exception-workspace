@@ -24,7 +24,9 @@ a sequential model. It is a sampled run, so a pass is not a proof.
 
 The [threat model](SECURITY.md#threat-model) names who could misuse the
 application and ties each threat to the test that covers it or the stated limit
-that accepts it.
+that accepts it. The `vulnerability-gate` job checks the locked packages
+against two advisory databases and fails on any finding without a written
+status, as the [gate page](docs/vulnerability-gate.md) describes.
 
 The [local capacity and recovery study](docs/capacity-study.md) qualifies one
 declared synthetic Windows/PostgreSQL workload. All 5,400 measured requests

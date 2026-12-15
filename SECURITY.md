@@ -81,7 +81,7 @@ name its own identity, organization or role.
 | A privileged database operator reads or changes records, roles or audit events | Audit | Not defended. [Limits](docs/LIMITATIONS.md) says there is no row level security and that audit events are ordinary rows, not sealed. |
 | Timing differences reveal a known address | Session | Not tested. [Limits](docs/LIMITATIONS.md) says broad timing resistance has not been established. |
 | A flood of requests exhausts the service | Query | Not defended beyond the bounds in [limits](docs/LIMITATIONS.md). Page and body sizes are capped, which does not bound scan time. |
-| A dependency has a known vulnerability | Session | Not defended. [Limits](docs/LIMITATIONS.md) says the pins describe the tested environment and guarantee nothing more. |
+| A dependency has a known vulnerability | Session | `tests/test_vulnerability_gate.py` checks the rules of `tools/vulnerability_gate.py`. The `vulnerability-gate` job fails a locked version whose advisory has no statement in [`docs/vex.openvex.json`](docs/vex.openvex.json), and it refuses a planted vulnerable pin for each scanner. `tests/test_vex_triage.py` checks the conditions behind the one `not_affected` statement. The gate sees only advisories that its two scanners know, and a `not_affected` status is a judgment. [Limits](docs/LIMITATIONS.md) says what else it cannot see. |
 
 Two rows had no test when I first wrote this table. Both have one now, and each
 runs with its fault in place in the pull request check, the way
