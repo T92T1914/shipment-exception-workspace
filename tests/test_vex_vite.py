@@ -11,6 +11,8 @@ statement untrue fails here before the statement is read:
 3. The Vite configuration sets no server option.
 4. No workflow, script or document starts Vite in a server mode, and the
    Playwright configuration starts no web server.
+5. The packaging reads only the src folder and its check refuses node_modules,
+   so Vite does not reach the wheel.
 """
 
 import json
@@ -20,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = json.loads((ROOT / "frontend/package.json").read_text(encoding="utf-8"))
-SERVER_MODE = re.compile(r"(\b(npx|pnpx|bunx)\s+vite\b(?!\s+build\b)|\b(npm|pnpm)\s+exec\s+vite\b(?!\s+build\b)|(^|[\s;&|])vite\s+(dev|serve|preview|--|-\w)|^\s*vite\s*$|server\.host|\b(npm|pnpm)\s+run\s+(dev|preview|serve)\b)")
+SERVER_MODE = re.compile(r"(\b(npx|pnpx|bunx)\s+vite\b(?!\s+build\b)|\b(npm|pnpm)\s+exec\s+(--\s+)?vite\b(?!\s+build\b)|(^|[\s;&|/])vite\s+(dev|serve|preview|--|-\w)|^\s*vite\s*$|server\.host|\b(npm|pnpm|yarn|bun)\s+(run\s+)?(dev|preview|serve|start)\b|\bcreateServer\(|\bpreview\()")
 
 
 def tracked_text_files():
@@ -54,7 +56,7 @@ def test_the_only_script_that_runs_vite_builds():
 
 def test_the_vite_configuration_sets_no_server_option():
     config = (ROOT / "frontend/vite.config.ts").read_text(encoding="utf-8")
-    assert not re.search(r"\b(server|preview)\s*:", config)
+    assert not re.search(r"""\b["']?(server|preview)["']?\s*[:,}]|\.\.\.\s*(server|preview)\b""", config)
 
 
 def test_the_playwright_configuration_starts_no_web_server():
@@ -64,16 +66,27 @@ def test_the_playwright_configuration_starts_no_web_server():
 
 def test_nothing_else_in_the_repository_starts_vite_in_a_server_mode():
     found = []
+    seen = set()
     for name, text in tracked_text_files():
+        seen.add(name)
         for number, line in enumerate(text.splitlines(), 1):
             if SERVER_MODE.search(line):
                 found.append(f"{name}:{number}: {line.strip()[:80]}")
+    assert {"frontend/vite.config.ts", ".github/workflows/verify.yml", "README.md"} <= seen, "the scan must read the files it is meant to read"
     assert found == []
+
+
+def test_vite_is_not_packaged_into_the_wheel():
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'where\s*=\s*\["src"\]', pyproject), "only the src folder is packaged, and node_modules is outside it"
+    assert not re.search(r"node_modules|\bvite\b", pyproject)
+    check = (ROOT / "tools/check_package.py").read_text(encoding="utf-8")
+    assert 'assert "node_modules" not in name' in check
 
 
 def test_the_pattern_catches_the_server_modes_it_is_meant_to_catch():
     """Positive control. Without it the scan above could pass because the pattern matches nothing."""
-    for line in ("npx vite", "vite --host", "npm exec vite dev", "vite preview --port 1", "server.host = true", "npm run dev", "  vite"):
+    for line in ("npx vite", "vite --host", "npm exec vite dev", "vite preview --port 1", "server.host = true", "npm run dev", "  vite", "yarn dev", "bun run preview", "createServer(", "npm exec -- vite"):
         assert SERVER_MODE.search(line), line
     for line in ("vite build", "tsc --noEmit && vite build", "@vitejs/plugin-react"):
         assert not SERVER_MODE.search(line), line
