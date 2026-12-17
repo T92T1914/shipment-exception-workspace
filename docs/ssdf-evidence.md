@@ -24,7 +24,7 @@ Practice names are shortened from the framework's titles. Each row names what ex
 
 | Practice | Why none exists |
 | --- | --- |
-| PO.2 Create roles and responsibilities | One maintainer holds every role. |
+| PO.2 Implement roles and responsibilities | One maintainer holds every role. |
 | PO.5 Implement and maintain secure environments | The repository documents no controls on the development machine. The workflows run on hosted runners that the repository does not configure. |
 | PS.1 Protect all forms of code from unauthorized access and tampering | `main` has no branch protection and no required check. Work reaches it through pull requests by habit and not by rule. |
 | PS.2 Provide a mechanism for verifying software release integrity | Releases carry a checksum and no signature or provenance attestation. |
