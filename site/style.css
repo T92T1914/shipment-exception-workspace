@@ -6,6 +6,9 @@ html { background:var(--canvas); color:var(--text); font:112.5%/1.6 Inter,system
 body { margin:0; overflow-wrap:anywhere; }
 header,main,footer { max-width:1140px; margin:auto; padding:1.25rem; }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; justify-content:space-between; }
+.intro { flex:1 1 100%; }
+.intro h1 { margin-block-start:.3em; }
+@media(min-width:701px) { header nav { order:1; } .appearance-controls { order:2; } .intro { order:3; } }
 a { color:var(--accent); text-underline-offset:.18em; overflow-wrap:anywhere; }
 a:hover { text-decoration-thickness:.15em; }
 :focus-visible { outline:3px solid var(--focus); outline-offset:4px; }
