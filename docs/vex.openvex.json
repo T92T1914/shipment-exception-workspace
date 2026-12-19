@@ -3,31 +3,10 @@
   "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json",
   "author": "https://github.com/T92T1914",
   "timestamp": "2026-12-06T06:36:00Z",
-  "last_updated": "2026-12-17T11:00:00Z",
-  "version": 3,
+  "last_updated": "2026-12-19T09:00:00Z",
+  "version": 4,
   "tooling": "Statements are written by hand. tools/vulnerability_gate.py reads them in the pull request check.",
   "statements": [
-    {
-      "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json#opentelemetry-api-1.45.1-GHSA-mf5v-w3w3-f6cg",
-      "version": 2,
-      "timestamp": "2026-12-06T06:36:00Z",
-      "last_updated": "2026-12-15T12:30:00Z",
-      "vulnerability": {
-        "@id": "https://github.com/advisories/GHSA-mf5v-w3w3-f6cg",
-        "name": "GHSA-mf5v-w3w3-f6cg",
-        "aliases": ["CVE-2026-126360"]
-      },
-      "products": [
-        {
-          "@id": "pkg:github/t92t1914/shipment-exception-workspace",
-          "subcomponents": [{ "@id": "pkg:pypi/opentelemetry-api@1.45.1" }]
-        }
-      ],
-      "status": "not_affected",
-      "status_notes": "Triaged on December 15, 2026 against opentelemetry-api 1.45.1, FastAPI 0.161.1, Starlette 1.9.0, uvicorn 0.54.0 and h11 0.16.0 as locked. The status holds only for this lock. The advisory lists 1.45.2 as the fixed version, and moving to it needs a lock change that is the owner's decision. Moving the pin also retires this statement, because a statement covers one exact version.",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The affected code is TraceContextTextMapPropagator.extract() in opentelemetry-api 1.45.1. In this application it is reached only through fastapi/telemetry/_asgi.py, which calls propagate.extract on the request headers only when tracing is on and a tracer provider is configured, or through starlette/middleware/opentelemetry.py, which runs only if the application adds it. The application imports no OpenTelemetry, adds neither middleware (src/shipment_workspace/app.py adds BodyLimit and PublicBoundary) and locks no package that could set a tracer provider, so the call is never made. The advisory also needs a newline inside the traceparent value. The server parses requests with h11 0.16.0, which refuses a header value that holds a newline or joins a folded line with a space. tests/test_vex_triage.py checks each of these conditions and fails if one stops holding."
-    },
     {
       "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json#vite-8.3.5-GHSA-p4f5-76q4-ffq7",
       "version": 1,

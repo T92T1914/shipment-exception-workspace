@@ -20,7 +20,7 @@ import venv
 VERSION = "0.9.1"
 WHEEL = f"shipment_exception_workspace-{VERSION}-py3-none-any.whl"
 WHEEL_URL = f"https://github.com/T92T1914/shipment-exception-workspace/releases/download/v{VERSION}/" + WHEEL
-LOCK_LF_SHA256 = "f56bdd4266247a765c201073c2dd94f8356550429c4fac563b3c747dd6643434"
+LOCK_LF_SHA256 = "4820aa0a93c1e5cfb426d3e14029da0fb9155a397dd9e053577f527640c93716"
 MAX_WHEEL_BYTES = 16 * 1024 * 1024
 
 
