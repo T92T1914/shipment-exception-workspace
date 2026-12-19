@@ -3,28 +3,8 @@
   "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json",
   "author": "https://github.com/T92T1914",
   "timestamp": "2026-12-06T06:36:00Z",
-  "last_updated": "2026-12-19T09:00:00Z",
-  "version": 4,
+  "last_updated": "2026-12-19T10:00:00Z",
+  "version": 5,
   "tooling": "Statements are written by hand. tools/vulnerability_gate.py reads them in the pull request check.",
-  "statements": [
-    {
-      "@id": "https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/vex.openvex.json#vite-8.3.5-GHSA-p4f5-76q4-ffq7",
-      "version": 1,
-      "timestamp": "2026-12-17T11:00:00Z",
-      "vulnerability": {
-        "@id": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
-        "name": "GHSA-p4f5-76q4-ffq7"
-      },
-      "products": [
-        {
-          "@id": "pkg:github/t92t1914/shipment-exception-workspace",
-          "subcomponents": [{ "@id": "pkg:npm/vite@8.3.5" }]
-        }
-      ],
-      "status": "not_affected",
-      "status_notes": "Triaged on December 17, 2026, the day after the advisory was published, against vite 8.3.5 as locked. The status holds only for this lock and only while nothing here starts the Vite development server. The advisory lists 8.3.7 as the fixed version in the 8.3 line, and moving to it needs a lock change that is the owner's decision. Moving the pin also retires this statement, because a statement covers one exact version.",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The advisory concerns the Vite development server, which an attacker reaches with an HTTP request to a crafted module ID, and only when that server is exposed to a network through --host or server.host. Vite is a development tool here. It sits in devDependencies of frontend/package.json, and the only command that runs it is vite build, which reads the project's own source files and starts no server. frontend/vite.config.ts sets no server option, no workflow, script or document runs vite in any other mode, and the Playwright configuration starts no web server of its own. The built files are copied into the wheel and Vite is not. tests/test_vex_vite.py checks each of these conditions."
-    }
-  ]
+  "statements": []
 }
