@@ -154,6 +154,17 @@ practice or suitability for sensitive logistics data.
 - Dependency pins describe the tested environment. They do not guarantee that
   every package is free of vulnerabilities or that future releases behave
   identically. The release does not bundle or update the system PostgreSQL server.
+- The [vulnerability gate](vulnerability-gate.md) checks the locked versions
+  against the advisories that pip-audit and npm audit know. It cannot see a
+  package that has no advisory yet, a malicious package that no database lists,
+  or a vulnerability in a library that the lock files do not name, such as the
+  Python interpreter, the operating system or the PostgreSQL server. A
+  `not_affected` statement is a judgment with its reason and not a proof, and
+  the tests behind it check only the conditions the statement names. The gate
+  runs when a commit is pushed. It can turn red later with no new commit when
+  an advisory is published, and `main` has no rule that requires it. The
+  [secure development map](ssdf-evidence.md) lists the practices that have no
+  evidence here. Nothing in it is an attestation.
 
 ## Evidence boundaries
 
