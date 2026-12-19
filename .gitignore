@@ -13,3 +13,4 @@ src/shipment_workspace/static/
 *.log
 .shipment-runtime/
 .shipment-release-inputs/
+frontend/test-results-a11y/
