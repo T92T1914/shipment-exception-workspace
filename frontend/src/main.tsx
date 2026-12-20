@@ -206,6 +206,12 @@ function App() {
   const historyBusy = useRef(false);
   const queueRef = useRef(queue);
   const queueBusy = useRef(false);
+  // An action asks for focus to follow its outcome. See the effect after the hash listener.
+  const focusOutcome = useRef(false);
+  const workspaceTitle = useRef<HTMLHeadingElement>(null);
+  const intakeTitle = useRef<HTMLHeadingElement>(null);
+  const recordTitle = useRef<HTMLHeadingElement>(null);
+  const warning = useRef<HTMLDivElement>(null);
   activeUser.current = session?.user?.id ?? null;
   activeRole.current = session?.user?.role;
   sessionValue.current = session;
@@ -461,6 +467,22 @@ function App() {
   }, [clearHistory]);
 
   useEffect(() => {
+    // Runs after every render and acts only once an action has finished. When the control that had
+    // focus was removed or disabled by the action, focus would fall back to the page itself, so move it
+    // to what the action produced. That is the first control of a warning, else the open form or record
+    // title, else the workspace title. Focus the user placed elsewhere is left alone. A record load
+    // counts only while a record is selected, because a load cut short by clearing the selection
+    // leaves detailLoading set until the next record arrives.
+    if (!focusOutcome.current || busy || loading || (detailLoading && selectedId)) return;
+    focusOutcome.current = false;
+    const active = document.activeElement as (HTMLElement & { disabled?: boolean }) | null;
+    if (active && active !== document.body && active.isConnected && !active.disabled) return;
+    const target = warning.current?.querySelector<HTMLButtonElement>('button:not(:disabled)') ??
+      intakeTitle.current ?? recordTitle.current ?? workspaceTitle.current;
+    target?.focus();
+  });
+
+  useEffect(() => {
     if (session?.authenticated && !canMutate && creating) {
       setCreating(false); setCreateFields({ ...emptyCreateFields });
       if (window.location.hash === '#new') window.location.hash = '';
@@ -493,6 +515,7 @@ function App() {
     event.preventDefault();
     const deadline = loginWait?.deadline;
     if (!session || busy || (typeof deadline === 'number' && performance.now() < deadline)) return;
+    focusOutcome.current = true;
     const owner = beginAction();
     const snapshot = captureSessionContext();
     setError(''); setLoginWait(null);
@@ -543,6 +566,7 @@ function App() {
 
   async function refreshCurrent() {
     if (busy || pendingRef.current) return;
+    focusOutcome.current = true;
     const owner = beginAction();
     const snapshot = captureSessionContext();
     setError('');
@@ -650,6 +674,7 @@ function App() {
 
   async function sendChange(intent: ChangeIntent | PendingChange) {
     if (!session || busy || activeRole.current !== 'operator' || mutationLock.current) return;
+    focusOutcome.current = true;
     const owner = beginAction();
     mutationLock.current = owner;
     const snapshot = captureSessionContext();
@@ -744,6 +769,7 @@ function App() {
 
   function startCreate() {
     if (activeRole.current !== 'operator' || busy || pendingRef.current) return;
+    focusOutcome.current = true;
     setCreateFields({ ...emptyCreateFields }); setError(''); setNotice('');
     setCreating(true); setSelectedId(null);
     window.location.hash = 'new';
@@ -790,12 +816,13 @@ function App() {
         {publicDemo ? <div className="demo-accounts"><strong>Public reviewer access</strong><p>This account sees one synthetic organization. It cannot create, assign, resolve or replay saved business changes. The downloadable local application retains the operator workflow.</p></div> : session && <div className="demo-accounts"><strong>Synthetic accounts</strong><span>Operators: alex@northline.example, jules@harbor.example</span><span>Reviewers: casey@northline.example, taylor@harbor.example</span><p>Each organization sees its own records.</p></div>}
       </section>
     </main> : <main className={`workspace ${selectedId || creating ? 'has-selection' : ''}`}>
-      <section className="workspace-heading"><div><p className="eyebrow">Operations queue</p><h1>Shipment exceptions</h1><p className="muted">Clear ownership, current status, and the history behind each change.</p></div><div className="workspace-controls"><button className="button secondary" disabled={busy || !!pending} onClick={() => void refreshCurrent()}>Refresh workspace</button>{canMutate && <button className="button primary" disabled={busy || !!pending || creating} onClick={startCreate}>New exception</button>}</div></section>
+      <section className="workspace-heading"><div><p className="eyebrow">Operations queue</p><h1 ref={workspaceTitle} tabIndex={-1}>Shipment exceptions</h1><p className="muted">Clear ownership, current status, and the history behind each change.</p></div><div className="workspace-controls"><button className="button secondary" disabled={busy || !!pending} onClick={() => void refreshCurrent()}>Refresh workspace</button>{canMutate && <button className="button primary" disabled={busy || !!pending || creating} onClick={startCreate}>New exception</button>}</div></section>
       {!canMutate && <section className="access-notice" aria-label="Read-only access"><h2>Read-only access</h2><p>{publicDemo ? 'Browse fictional records and their history. This deployment denies business changes on the server. Do not enter real data.' : "You can browse your organization's exceptions and change history. Creating, assigning and resolving exceptions requires an operator."}</p></section>}
       <div className="workspace-messages">
         {sessionMessage && <div className="message error session-message" role="alert">{sessionMessage}</div>}
-        {error && <div className="message error" role="alert"><p>{error}</p>{conflict && <button className="button secondary" onClick={() => void refreshCurrent()} disabled={busy}>Refresh record</button>}{pending && <div className="workspace-controls"><button className="button secondary" onClick={() => void sendChange(pending)} disabled={busy || !canMutate}>{busy ? 'Checking saved result...' : 'Retry same change'}</button><button className="button secondary" onClick={() => void synchronizeSession()} disabled={busy}>Check current session</button></div>}</div>}
-        {notice && <div className="message success" role="status">{notice}</div>}
+        {error && <div ref={warning} className="message error" role="alert"><p>{error}</p>{conflict && <button className="button secondary" onClick={() => void refreshCurrent()} disabled={busy}>Refresh record</button>}{pending && <div className="workspace-controls"><button className="button secondary" onClick={() => void sendChange(pending)} disabled={busy || !canMutate}>{busy ? 'Checking saved result...' : 'Retry same change'}</button><button className="button secondary" onClick={() => void synchronizeSession()} disabled={busy}>Check current session</button></div>}</div>}
+        {/* Kept in the page while empty, so a message placed in it is read. A region added together with its text often is not. */}
+        <div className="notice-region" aria-live="polite">{notice && <div className="message success" role="status">{notice}</div>}</div>
       </div>
       <div className="work-columns">
         <section className="queue-panel" aria-labelledby="queue-title">
@@ -815,7 +842,7 @@ function App() {
         <section className="detail-panel" aria-label="Exception detail">
           {selectedId && !creating && <button className="mobile-back button subtle" onClick={() => { window.location.hash = ''; }} disabled={busy || !!pending}>Back to exceptions</button>}
           {creating && canMutate ? <section className="intake" aria-labelledby="intake-title">
-            <p className="eyebrow">Manual intake</p><h2 id="intake-title">New shipment exception</h2>
+            <p className="eyebrow">Manual intake</p><h2 id="intake-title" ref={intakeTitle} tabIndex={-1}>New shipment exception</h2>
             <p className="muted">Record an exception for {session.user?.organization_name}. It starts open and unassigned.</p>
             <form onSubmit={createException} aria-label="New exception">
               <label htmlFor="new-reference">Shipment reference</label><input id="new-reference" translate="no" value={createFields.reference} onChange={event => setCreateFields({ ...createFields, reference: event.target.value })} maxLength={80} autoComplete="off" required disabled={locked} aria-describedby="reference-help" />
@@ -827,7 +854,7 @@ function App() {
             </form>
           </section> : !selectedId ? <div className="empty-detail"><div className="empty-icon" aria-hidden="true">[ ]</div><h2>Choose an exception</h2><p>Open a record to review the details, assign ownership, or document a resolution.</p></div> : detailLoading ? <p className="panel-empty" role="status">Loading record...</p> : !current ? <div className="panel-empty"><h2>Record unavailable</h2><p>Return to the queue or refresh to try again.</p></div> : <>
             {selectedOutsidePage && <p className="queue-selection-note" role="status">This selected record is outside the current queue page or filters. Its details remain open.</p>}
-            <div className="detail-heading"><div><p className="reference" translate="no">{current.reference}</p><h2>{current.summary}</h2></div><Status item={current} /></div>
+            <div className="detail-heading"><div><p className="reference" translate="no">{current.reference}</p><h2 ref={recordTitle} tabIndex={-1}>{current.summary}</h2></div><Status item={current} /></div>
             <div className="record-meta"><span>Version {current.version}</span><span>Updated {dateLabel(current.updated_at)}</span><span className={`priority priority-${current.priority}`}>{current.priority === 'high' ? 'High priority' : 'Normal priority'}</span></div>
             <div className="detail-description"><h3>What needs attention</h3><p>{current.details}</p></div>
             <div className="action-grid"><section className="action-card" aria-labelledby="assignment-title"><p className="eyebrow">Ownership</p><h3 id="assignment-title">{canMutate ? 'Assign a teammate' : 'Current ownership'}</h3><p className="muted">Current owner: <strong>{current.assignee_name ?? 'Unassigned'}</strong></p>{canMutate && <form onSubmit={assign}><label htmlFor="assignee">Assigned to</label><select id="assignee" value={assignment} onChange={event => setAssignment(event.target.value)} disabled={locked || current.status === 'resolved'}><option value="">Unassigned</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select><button className="button secondary" type="submit" disabled={locked || current.status === 'resolved' || assignment === (current.assignee_id ?? '')}>Save assignment</button></form>}</section>
