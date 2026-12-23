@@ -129,7 +129,7 @@ test('desktop assignment, resolution, reload and organization switch use persist
   await expect(detail.locator('.record-meta')).toContainText('Version 1');
   await page.getByLabel('Assigned to', { exact: true }).selectOption({ label: 'Sam Rivera' });
   await page.getByRole('button', { name: 'Save assignment', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Assignment saved.');
+  await expect(page.locator('.notice-region')).toHaveText('Assignment saved.');
   await expect(detail.locator('.record-meta')).toContainText('Version 2');
   await expect(detail.locator('.history-list li')).toHaveCount(1);
   await expect(detail.locator('.history-list')).toContainText('Alex Morgan assigned Sam Rivera');
@@ -137,7 +137,7 @@ test('desktop assignment, resolution, reload and organization switch use persist
   const note = 'Receiving team confirmed the next appointment. Carrier and consignee received the updated handoff.';
   await page.getByLabel('Resolution note', { exact: true }).fill(note);
   await page.getByRole('button', { name: 'Confirm resolution', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Exception resolved.');
+  await expect(page.locator('.notice-region')).toHaveText('Exception resolved.');
   await expect(detail.locator('.record-meta')).toContainText('Version 3');
   await expect(detail.locator('.resolution-text')).toHaveText(note);
   await expect(detail.locator('.history-list li')).toHaveCount(2);
@@ -261,7 +261,7 @@ test('retry retrieves a committed assignment after its real HTTP response is dro
   expect(beforeRetry.exception.version).toBe(2);
   expect(beforeRetry.events).toHaveLength(1);
   await page.getByRole('button', { name: 'Retry same change', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Assignment saved.');
+  await expect(page.locator('.notice-region')).toHaveText('Assignment saved.');
   await expect(detail.locator('.record-meta')).toContainText('Version 2');
   await expect(detail.locator('.history-list li')).toHaveCount(1);
   expect(attempts).toHaveLength(2);
@@ -354,7 +354,7 @@ test('a JSON server error after commit preserves the original retry key and body
   expect(beforeRetry.exception.version).toBe(3);
   expect(beforeRetry.events).toHaveLength(2);
   await page.getByRole('button', { name: 'Retry same change', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Assignment saved.');
+  await expect(page.locator('.notice-region')).toHaveText('Assignment saved.');
   await expect(detail.locator('.record-meta')).toContainText('Version 3');
   await expect(detail.locator('.history-list li')).toHaveCount(2);
   expect(attempts).toHaveLength(2);
@@ -1439,7 +1439,7 @@ test('history failure retries preserve the current record and draft, then a save
     await expect(page.getByLabel('Resolution note', { exact: true })).toHaveValue(draft);
     await expect(page.getByRole('button', { name: 'Save assignment', exact: true })).toBeEnabled();
     await page.getByRole('button', { name: 'Save assignment', exact: true }).click();
-    await expect(page.getByRole('status')).toHaveText('Assignment saved.');
+    await expect(page.locator('.notice-region')).toHaveText('Assignment saved.');
     const savedResponse = await page.request.get(`/api/exceptions/${id}`);
     expect(savedResponse.status()).toBe(200);
     const saved = await savedResponse.json();

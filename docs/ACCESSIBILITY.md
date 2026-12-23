@@ -94,7 +94,7 @@ The keyboard journey reads what the page exposes to assistive technology. It doe
 | Baseline test | Check | Part it covers |
 | --- | --- | --- |
 | `1.A-KeyboardAccess` | keyboard journey | sign in, create, stale save, refresh, retry and resolve work by keyboard |
-| `2.A-FocusVisible` | keyboard journey | the titles that focus moves to draw an outline |
+| `2.A-FocusVisible` | keyboard journey | the workspace title after sign in and the record title after create draw a focus outline |
 | `2.B-FocusOrder` | keyboard journey | every Tab stop on the journey, and where focus lands after each action |
 | `4.A-BypassBlocks` | `bypass` | each screen offers a way past repeated blocks |
 | `5.A-ControlName` | `button-name`, `label`, `select-name`, `link-name` | controls have a programmatic name, not whether the name is right |

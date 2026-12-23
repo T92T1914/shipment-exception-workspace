@@ -28,8 +28,8 @@ that accepts it. The `vulnerability-gate` job checks the locked packages
 against two advisory databases and fails on any finding that has no
 acceptable written status, as the [gate page](docs/vulnerability-gate.md) describes.
 The [accessibility record](docs/ACCESSIBILITY.md) shows which tests of the
-federal ICT Testing Baseline have an automated check in part and which wait for
-a manual run, and it is not a conformance claim.
+federal ICT Testing Baseline have a partial automated check, records that no
+manual test has run, and is not a conformance claim.
 
 The [local capacity and recovery study](docs/capacity-study.md) qualifies one
 declared synthetic Windows/PostgreSQL workload. All 5,400 measured requests
