@@ -113,17 +113,23 @@ jobs:
             frontend/test-results/results.json
           retention-days: 14
           if-no-files-found: error
-      - name: Scan the installed screens with axe, which reports and does not yet fail on findings
+      - name: Scan the installed screens with axe and walk the keyboard journey, failing on any violation at wcag2a and wcag2aa
         run: |
           cd frontend
           eval "$("$RUNNER_TEMP/build-env/bin/python" -c 'import json,os,shlex; s=json.load(open(os.environ["RUNNER_TEMP"]+"/consumer/consumer-state.json")); print("export WORKSPACE_BASE_URL="+shlex.quote(s["base_url"])); print("export WORKSPACE_DEMO_PASSWORD="+shlex.quote(s["demo_password"]))')"
           npx playwright test -c playwright.a11y.config.ts
+      - name: Confirm every accessibility test ran and the planted run failed only at the gate
+        run: |
+          cd frontend
+          node tests/a11y/check-report.mjs
       - name: Preserve the axe results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: axe-results
-          path: frontend/test-results-a11y/axe/*
+          path: |
+            frontend/test-results-a11y/axe/*
+            frontend/test-results-a11y/results.json
           retention-days: 14
           if-no-files-found: error
       - name: Stop the owned application process
