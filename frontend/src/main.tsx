@@ -822,7 +822,7 @@ function App() {
         {sessionMessage && <div className="message error session-message" role="alert">{sessionMessage}</div>}
         {error && <div ref={warning} className="message error" role="alert"><p>{error}</p>{conflict && <button className="button secondary" onClick={() => void refreshCurrent()} disabled={busy}>Refresh record</button>}{pending && <div className="workspace-controls"><button className="button secondary" onClick={() => void sendChange(pending)} disabled={busy || !canMutate}>{busy ? 'Checking saved result...' : 'Retry same change'}</button><button className="button secondary" onClick={() => void synchronizeSession()} disabled={busy}>Check current session</button></div>}</div>}
         {/* Kept in the page while empty, so a message placed in it is read. A region added together with its text often is not. */}
-        <div className="notice-region" aria-live="polite">{notice && <div className="message success" role="status">{notice}</div>}</div>
+        <div className="notice-region" role="status" aria-live="polite">{notice && <div className="message success">{notice}</div>}</div>
       </div>
       <div className="work-columns">
         <section className="queue-panel" aria-labelledby="queue-title">

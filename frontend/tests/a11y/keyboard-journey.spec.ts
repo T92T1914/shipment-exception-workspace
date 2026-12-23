@@ -48,6 +48,15 @@ async function expectStatus(page: Page, text: string) {
   }, liveRegions);
   expect(announcer, `the live region that carries "${text}" was in the page before the action`).not.toBeNull();
   expect(['polite', 'status'], `"${text}" is announced politely`).toContain(announcer!.live);
+  // Live regions nested in one another can read one message twice.
+  const layers = await status.evaluate((node, selector) => {
+    let count = node.querySelectorAll(selector).length;
+    for (let current: Element | null = node; current; current = current.parentElement) {
+      if (current.matches(selector)) count += 1;
+    }
+    return count;
+  }, liveRegions);
+  expect(layers, `"${text}" sits in one live region and no more`).toBe(1);
 }
 
 // Focus the app moves to a heading has to show, so the heading must draw an outline while it has focus.
