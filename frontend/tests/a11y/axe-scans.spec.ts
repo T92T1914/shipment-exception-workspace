@@ -99,6 +99,8 @@ async function expectPlaceholderContrast(page: Page, label: string, where: strin
   const field = page.getByLabel(label, { exact: true });
   // The stylesheet supplies the placeholder style even to a field that shows no placeholder.
   await expect(field).toHaveAttribute('placeholder', /\S/);
+  // The field is disabled while the queue reloads after a change, on a lighter rule that is not this one.
+  await expect(field).toBeEnabled();
   const drawn = await field.evaluate(node => {
     const field = getComputedStyle(node);
     const placeholder = getComputedStyle(node, '::placeholder');
