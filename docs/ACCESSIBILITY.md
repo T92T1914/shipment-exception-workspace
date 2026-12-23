@@ -12,8 +12,8 @@ The automated column holds `pass` only where a named check covers part of that t
 
 | Run | Method | Date | Revision | Browser | Screen reader |
 | --- | --- | --- | --- | --- | --- |
-| S | axe scans with `@axe-core/playwright` 4.14.1 and the placeholder ratio | December 23, 2026 | `0eddd0a` | Chrome 159.0.8154.113, headless | none |
-| K | keyboard only journey at 1280 px and 390 px | December 23, 2026 | `0eddd0a` | Chrome 159.0.8154.113, headless | none |
+| S | axe scans with `@axe-core/playwright` 4.14.1 and the placeholder ratio | December 23, 2026 | `1195b8f` | Chrome 159.0.8154.113, headless | none |
+| K | keyboard only journey at 1280 px and 390 px | December 23, 2026 | `1195b8f` | Chrome 159.0.8154.113, headless | none |
 | M | manual | not run | not run | not run | not run |
 
 Both automated runs used the built wheel installed into a fresh consumer on Windows. The pull request check `Verify installed workflow` runs the same tests on each change and keeps the scan results as the `axe-results` artifact.
