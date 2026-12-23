@@ -94,6 +94,33 @@ async function scan(page: Page, scans: Scan[], screen: string, width: string, sc
   }
 }
 
+// axe does not test placeholder text, so its contrast is computed here from the colors the page drew.
+async function expectPlaceholderContrast(page: Page, label: string, where: string) {
+  const field = page.getByLabel(label, { exact: true });
+  // The stylesheet supplies the placeholder style even to a field that shows no placeholder.
+  await expect(field).toHaveAttribute('placeholder', /\S/);
+  // The field is disabled while the queue reloads after a change, on a lighter rule that is not this one.
+  await expect(field).toBeEnabled();
+  const drawn = await field.evaluate(node => {
+    const field = getComputedStyle(node);
+    const placeholder = getComputedStyle(node, '::placeholder');
+    return { text: placeholder.color, opacity: placeholder.opacity, typed: field.color, background: field.backgroundColor };
+  });
+  // Both colors have to be opaque for the ratio to describe what is on screen.
+  const luminance = (color: string) => {
+    const channels = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    expect(channels, `${color} is an opaque color`).not.toBeNull();
+    const [red, green, blue] = channels!.slice(1).map(value => Number(value) / 255)
+      .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  expect(drawn.opacity, `the placeholder of ${label} is drawn at full opacity`).toBe('1');
+  // A browser that did not read the placeholder style would hand back the style of typed text.
+  expect(drawn.text, `the placeholder of ${label} has its own color`).not.toBe(drawn.typed);
+  const [darker, lighter] = [luminance(drawn.text), luminance(drawn.background)].sort((a, b) => a - b);
+  expect.soft((lighter + 0.05) / (darker + 0.05), `the placeholder of ${label} ${where} has a contrast of 4.5 to 1 or more`).toBeGreaterThanOrEqual(4.5);
+}
+
 async function assigneeOptions(page: Page) {
   const select = page.getByLabel('Assigned to', { exact: true });
   await expect(select).toBeVisible();
@@ -169,6 +196,7 @@ async function journey(context: BrowserContext, scans: Scan[], width: string, sc
   await scan(page, scans, 'queue', width, scheme);
   const detail = await create(() => scan(page, scans, 'new-exception', width, scheme));
   await scan(page, scans, 'detail', width, scheme);
+  await expectPlaceholderContrast(page, 'Resolution note', `at ${width} in ${scheme} mode`);
 
   // A second tab holds version 1 while the first tab saves version 2, so its save is rejected.
   const second = await context.newPage();
