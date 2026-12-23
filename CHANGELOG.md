@@ -4,6 +4,8 @@ Released versions are described in the [GitHub releases](https://github.com/T92T
 
 ## Unreleased
 
+This section covers the accessibility work only.
+
 ### Added
 
 - axe scans of the screens at 1280 px and 390 px in light and dark mode, with `@axe-core/playwright` 4.14.1 (MPL 2.0) as a development dependency only. A violation at the `wcag2a` or `wcag2aa` tags fails the pull request check.

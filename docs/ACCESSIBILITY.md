@@ -94,7 +94,7 @@ The keyboard journey reads what the page exposes to assistive technology. It doe
 | Baseline test | Check | Part it covers |
 | --- | --- | --- |
 | `1.A-KeyboardAccess` | keyboard journey | sign in, create, stale save, refresh, retry and resolve work by keyboard |
-| `2.A-FocusVisible` | keyboard journey | the workspace title after sign in and the record title after create draw a focus outline |
+| `2.A-FocusVisible` | keyboard journey | each control the journey tabs to draws an outline, as do the workspace title after sign in and the record title after create. The color and contrast of the outline are not measured |
 | `2.B-FocusOrder` | keyboard journey | every Tab stop on the journey, and where focus lands after each action |
 | `4.A-BypassBlocks` | `bypass` | each screen offers a way past repeated blocks |
 | `5.A-ControlName` | `button-name`, `label`, `select-name`, `link-name` | controls have a programmatic name, not whether the name is right |
@@ -110,8 +110,8 @@ The manual pass takes about two hours. Build the application from the revision u
 
 1. Keyboard, about 30 minutes. Use every control without a pointer, including sign out, search, the status filter, queue and history paging and record selection. Covers baselines 1, 2 and 4.
 2. Screen reader, about 40 minutes. Walk the eight screens listed above. Covers baselines 5, 10, 13 and 14, and the two questions below.
-3. Sight and zoom, about 30 minutes. Set text to 200 percent, then check use of color, visible labels, headings and error text. Covers baselines 7, 10, 13 and 22.
-4. The rest, about 20 minutes. Record the tests for images, media, frames, tables, timing and the other items the application may not contain.
+3. Sight and zoom, about 30 minutes. Set text to 200 percent, then check use of color, contrast, visible labels, headings, error text, the page title and the page language. Covers baselines 7, 8, 10, 11, 13, 15 and 22.
+4. The rest, about 20 minutes. Record baselines 3, 6, 9, 12, 16 to 21, 23 and 24, several of which cover content the application may not contain.
 
 The screen reader questions are these.
 

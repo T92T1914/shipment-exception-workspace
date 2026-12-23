@@ -19,7 +19,7 @@ const liveRegions = '[aria-live], [role="status"], [role="alert"], [role="log"]'
 
 async function tabTo(page: Page, target: Locator, step: string) {
   await page.keyboard.press('Tab');
-  await expect(target, `Tab reaches ${step}`).toBeFocused();
+  await expectFocusShown(target, `Tab reaches ${step}`);
 }
 
 // Mark every live region present now, so a later message can be traced to a region that existed first.
@@ -59,7 +59,7 @@ async function expectStatus(page: Page, text: string) {
   expect(layers, `"${text}" sits in one live region and no more`).toBe(1);
 }
 
-// Focus the app moves to a heading has to show, so the heading must draw an outline while it has focus.
+// Focus has to show, on a control the keyboard reaches and on a heading the app moves focus to.
 async function expectFocusShown(target: Locator, step: string) {
   await expect(target, step).toBeFocused();
   const outline = await target.evaluate(node => {
