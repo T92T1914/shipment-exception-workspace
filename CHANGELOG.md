@@ -2,6 +2,12 @@
 
 Released versions are described in the [GitHub releases](https://github.com/T92T1914/shipment-exception-workspace/releases).
 
+## Unreleased
+
+### Added
+
+- A test that the documents offering the current release name the version in `pyproject.toml`.
+
 ## 0.10.0, December 24, 2026
 
 The database stays at schema version 4, so a workspace at that version needs no migration. The hosted demo reported 0.9.1 on November 11, 2026, and this version does not update it.
