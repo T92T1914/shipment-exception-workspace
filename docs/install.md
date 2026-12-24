@@ -101,6 +101,8 @@ The wheel SHA256 is
 The [`Verify installed workflow` run](https://github.com/T92T1914/shipment-exception-workspace/actions/runs/51560763600) on that revision built it.
 The [verification record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/VERIFICATION.md) gives the checks and their limits.
 
+This guide replaces the one inside the v0.10.0 source archive, which still names v0.9.1.
+
 The hosted demo and its deployment helper stay on v0.9.1. Do not infer a hosted
 upgrade from this local installation guide or from native Windows outage tests.
 The package does not promise universal network timeout classification,

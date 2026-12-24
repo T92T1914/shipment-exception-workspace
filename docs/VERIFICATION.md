@@ -14,7 +14,7 @@ the source archive SHA256 is
 
 | Evidence | Executed result and boundary |
 | --- | --- |
-| Workflow on the tagged revision | All three jobs passed on `ubuntu-24.04` with CPython 3.13.3 and PostgreSQL 18.1. The job installs the wheel outside the checkout, restarts it, and runs the browser and accessibility tests in headless Chromium. |
+| Workflow on the tagged revision | All three jobs passed on `ubuntu-24.04` with CPython 3.13.3. The `postgres-installed-app` job used PostgreSQL 18.1, installed the wheel outside the checkout, restarted it, and ran the browser and accessibility tests in headless Chromium. |
 | Released files on Windows x64 | The downloaded files matched `SHA256SUMS.txt`. The wheel was installed with the release lock into a new environment with CPython 3.13.3 and passed `pip check` and the installed restart consumer against a fresh PostgreSQL 18.1 cluster. No browser test ran in this check. |
 
 The schema stays at version 4. The deployment helper and the hosted demo stay on
