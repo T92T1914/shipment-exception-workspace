@@ -4,7 +4,7 @@ Released versions are described in the [GitHub releases](https://github.com/T92T
 
 ## 0.10.0, December 24, 2026
 
-The database stays at schema version 4, so a workspace at that version needs no migration. The hosted demo still runs 0.9.1.
+The database stays at schema version 4, so a workspace at that version needs no migration. The hosted demo reported 0.9.1 on November 11, 2026, and this version does not update it.
 
 ### Added
 
@@ -23,7 +23,7 @@ The database stays at schema version 4, so a workspace at that version needs no 
 ### Changed
 
 - `opentelemetry-api` moved from 1.45.1 to 1.45.2 and `vite` to 8.3.7.
-- The project explainer page uses plainer words.
+- The workflow figure was redrawn, and the project explainer page has new colors and plainer words.
 - The license names Trinidy Farris as the copyright holder.
 
 ### Fixed
