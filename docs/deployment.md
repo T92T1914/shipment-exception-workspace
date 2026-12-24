@@ -13,7 +13,8 @@ against the hosted demo. The [hosted record](hosted-demo.md) says what it runs.
 
 For the existing demo, preserve its dedicated database, public origin, visitor
 credential, resource plan and startup command. Schema 4 is unchanged. Since
-v0.9.1 one locked dependency moved, `opentelemetry-api` from 1.45.1 to 1.45.2.
+v0.9.1 one Python pin moved, `opentelemetry-api` from 1.45.1 to 1.45.2. The
+shipped frontend also changed and was built with `vite` 8.3.7 instead of 8.3.5.
 Do not run `render_initial_setup.py`, `init`, `migrate`, `seed` or
 `provision-demo` during this upgrade. The retained initial setup helper belongs
 to the v0.9.0 first deployment route below.
