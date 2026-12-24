@@ -39,6 +39,11 @@ One controlled database stop/restart preserved the original intent, receipt,
 audit and final state invariants. This is local evidence, separate from the
 hosted reviewer demo, with its workload and limits recorded alongside results.
 
+The [v0.10.0 Release](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.10.0)
+is the current download. Its changes are listed in the
+[changelog](CHANGELOG.md), and its checks are in the
+[verification record](docs/VERIFICATION.md).
+
 The [v0.9.1 Release](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1)
 adds [explicit database outage recovery](docs/dependency-outages.md).
 Classified unavailable reads return a sanitized 503. An uncertain change keeps

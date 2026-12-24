@@ -1,19 +1,19 @@
-# Run the installed v0.9.1 application locally
+# Run the installed v0.10.0 application locally
 
 The wheel contains the Python application, built React frontend, schema and third party notices. Running it needs Python and PostgreSQL. It does not need Node, npm, a frontend build or a Vite development server.
 
 The directly qualified local combination is Windows x64, CPython 3.13.3 and PostgreSQL 18.1. The Python dependency lock remains pinned. Other environments need their own execution evidence. Source building and the separately configured public reviewer deployment have different prerequisites.
 
-Obtain `shipment_exception_workspace-0.9.1-py3-none-any.whl`, `requirements-lock.txt` and the corresponding checksum file from the [repository releases](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1). The release notes identify executed checks and the selected package bytes. The source distribution supplies source, frontend code, guides and tests. Compare the selected asset names and SHA256 values before installation. A matching checksum identifies bytes, not a trustworthy publisher.
+Obtain `shipment_exception_workspace-0.10.0-py3-none-any.whl`, `requirements-lock.txt` and the corresponding checksum file from the [repository releases](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.10.0). The release notes identify executed checks and the selected package bytes. The source distribution supplies source, frontend code, guides and tests. Compare the selected asset names and SHA256 values before installation. A matching checksum identifies bytes, not a trustworthy publisher.
 
 ## A fresh local workspace
 
 Use a new environment outside a checkout and a dedicated empty PostgreSQL database. Create that database and an authorized role with your own PostgreSQL administrator first. Do not use a retained acceptance database, another project's database or real logistics data. Keep the connection string private.
 
-Place the selected wheel and lock in `C:\work\shipment-v0.9.1\downloads`, then run these PowerShell commands. Replace the example database connection with your actual dedicated local database. Stop if any command fails.
+Place the selected wheel and lock in `C:\work\shipment-v0.10.0\downloads`, then run these PowerShell commands. Replace the example database connection with your actual dedicated local database. Stop if any command fails.
 
 ```powershell
-$root = 'C:\work\shipment-v0.9.1'
+$root = 'C:\work\shipment-v0.10.0'
 $downloads = Join-Path $root 'downloads'
 $envPath = Join-Path $root 'installed-env'
 $consumer = Join-Path $root 'consumer'
@@ -31,7 +31,7 @@ $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
 & $python -m pip --isolated install -r (Join-Path $downloads 'requirements-lock.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
-& $python -m pip --isolated install --no-deps (Join-Path $downloads 'shipment_exception_workspace-0.9.1-py3-none-any.whl')
+& $python -m pip --isolated install --no-deps (Join-Path $downloads 'shipment_exception_workspace-0.10.0-py3-none-any.whl')
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
 & $python -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
@@ -71,7 +71,7 @@ Press Ctrl+C in the application terminal to stop the server. Stop PostgreSQL onl
 
 To resume, use the installed environment and the same private database configuration, then run `serve`. Do not initialize, migrate or seed during ordinary restart. Sessions retain their actual expiry and may require another sign in.
 
-Version 0.9.1 continues to use schema 4. An existing schema 4 local workspace needs no migration or reseeding. Install the selected release into another new environment, stop the old application, load the retained database configuration and start the new application. Preserve its original credentials and records. Do not run `seed` as an upgrade or password reset command.
+Version 0.10.0 continues to use schema 4. An existing schema 4 local workspace needs no migration or reseeding. Install the selected release into another new environment, stop the old application, load the retained database configuration and start the new application. Preserve its original credentials and records. Do not run `seed` as an upgrade or password reset command.
 
 An older schema 1, 2 or 3 needs an explicit stopped application migration to schema 4. Preserve a private database backup first, install into a new environment, load that dedicated database's retained configuration, then run:
 
@@ -95,16 +95,13 @@ verified session and current permissions still allow that intent. If session
 verification fails, the interface clears private state and retires that local
 retry. Signing back in does not automatically submit a business action.
 
-The accepted application source is e631e638a4e73f7a8104fababc753f5761fd930c.
-The selected wheel SHA256 is
-`aaf7da963b3237e318d1e376e12f8c58c9e934b7f43880b6037784ca98901df6`.
-It was built before the merge and joined to that source by payload comparisons,
-not rebuilt at the merge. The separately built CI wheel has different bytes.
+The released source revision is 6e2a828464d817194e4ceb14ca44ad5f8ec732c5.
+The wheel SHA256 is
+`aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218`.
+The [`Verify installed workflow` run](https://github.com/T92T1914/shipment-exception-workspace/actions/runs/51560763600) on that revision built it.
+The [verification record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/VERIFICATION.md) gives the checks and their limits.
 
-This companion supersedes the source archive's older v0.9.0 installation text.
-The accepted source archive remains unchanged, including its historical v0.9.0
-Render helper and deployment guide. Do not use that helper to deploy v0.9.1.
-The Release page records the separately reviewed helper revision and managed
-demo result when those delivery steps are accepted. Do not infer a hosted upgrade
-from this local installation guide or from native Windows outage tests. The package does not promise universal network timeout classification,
+The hosted demo and its deployment helper stay on v0.9.1. Do not infer a hosted
+upgrade from this local installation guide or from native Windows outage tests.
+The package does not promise universal network timeout classification,
 automatic failover, native Linux outage behavior or production reliability.
