@@ -13,10 +13,23 @@ rules:
           - pattern: $CURSOR.execute("...".format(...), ...)
           - pattern: $CURSOR.execute("..." + $VALUE, ...)
           - pattern: $CURSOR.execute($VALUE + "...", ...)
+          - pattern: $CURSOR.executemany(f"...", ...)
           - patterns:
               - pattern-either:
                   - pattern: |
                       $SQL = f"..."
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "..." + $VALUE
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "..." % $VALUE
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "...".format(...)
                       ...
                       $CURSOR.execute($SQL, ...)
                   - pattern: |
@@ -58,6 +71,8 @@ rules:
       - pattern: <$TAG dangerouslySetInnerHTML={...}>...</$TAG>
       - pattern: $ELEMENT.innerHTML = $VALUE
       - pattern: $ELEMENT.outerHTML = $VALUE
+      - pattern: $ELEMENT.innerHTML += $VALUE
+      - pattern: $ELEMENT.outerHTML += $VALUE
       - pattern: $ELEMENT.insertAdjacentHTML(...)
 
   - id: script-runs-text-as-code
@@ -75,3 +90,5 @@ rules:
     pattern-either:
       - pattern: localStorage.setItem(...)
       - pattern: sessionStorage.setItem(...)
+      - pattern: window.localStorage.setItem(...)
+      - pattern: window.sessionStorage.setItem(...)
