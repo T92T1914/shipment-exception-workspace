@@ -103,7 +103,8 @@ The [verification record](https://github.com/T92T1914/shipment-exception-workspa
 
 This guide replaces the one inside the v0.10.0 source archive, which still names v0.9.1.
 
-The hosted demo and its deployment helper stay on v0.9.1. Do not infer a hosted
-upgrade from this local installation guide or from native Windows outage tests.
+The hosted demo stays on v0.9.1. The deployment helper on `main` installs
+v0.10.0. Do not infer a hosted upgrade from this local installation guide or
+from native Windows outage tests.
 The package does not promise universal network timeout classification,
 automatic failover, native Linux outage behavior or production reliability.

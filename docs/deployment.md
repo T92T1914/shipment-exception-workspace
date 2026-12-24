@@ -1,20 +1,20 @@
 # Shipment native Render deployment
 
-## Upgrade an existing schema 4 demo to v0.9.1
+## Upgrade an existing schema 4 demo to v0.10.0
 
-The current build helper installs the exact v0.9.1 Release wheel. It does not
+The current build helper installs the exact v0.10.0 Release wheel. It does not
 build the application from its own checkout. Keep these four identities separate:
-application source `e631e638a4e73f7a8104fababc753f5761fd930c`, released wheel
-SHA256 `aaf7da963b3237e318d1e376e12f8c58c9e934b7f43880b6037784ca98901df6`,
+application source `6e2a828464d817194e4ceb14ca44ad5f8ec732c5`, released wheel
+SHA256 `aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218`,
 the separately reviewed helper checkout, and the provider deployment ID.
-The [Release notes](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1)
-record actual completion and its evidence. The archive at the unchanged v0.9.1
-tag still contains the historical v0.9.0 helper. Use the later reviewed helper
-revision identified by the delivery record.
+The source archive at the v0.10.0 tag still contains the v0.9.1 helper, so deploy
+a later commit of `main` that holds this one. This procedure has not been run
+against the hosted demo. The [hosted record](hosted-demo.md) says what it runs.
 
 For the existing demo, preserve its dedicated database, public origin, visitor
-credential, resource plan and startup command. Schema 4 and dependency pins are
-unchanged. Do not run `render_initial_setup.py`, `init`, `migrate`, `seed` or
+credential, resource plan and startup command. Schema 4 is unchanged. Since
+v0.9.1 one locked dependency moved, `opentelemetry-api` from 1.45.1 to 1.45.2.
+Do not run `render_initial_setup.py`, `init`, `migrate`, `seed` or
 `provision-demo` during this upgrade. The retained initial setup helper belongs
 to the v0.9.0 first deployment route below.
 
@@ -55,7 +55,7 @@ is a distinct fallback, dependent on those downloads still being available.
 The remaining first deployment recipe uses helpers and environment examples from
 application/helper commit `618aa4f18394064004318ea3619ae2412d609c8c`, available in
 the [v0.9.0 source](https://github.com/T92T1914/shipment-exception-workspace/tree/618aa4f18394064004318ea3619ae2412d609c8c/deploy).
-Do not combine its setup helper with the current v0.9.1 build helper.
+Do not combine its setup helper with the current v0.10.0 build helper.
 
 The [read only synthetic demo](https://shipment-employer-demo.onrender.com/) was
 accepted on October 27, 2026. The [hosted record](hosted-demo.md) identifies its

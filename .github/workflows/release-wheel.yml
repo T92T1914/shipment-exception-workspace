@@ -34,8 +34,8 @@ jobs:
           --health-cmd "pg_isready -U shipment_release_ci -d shipment_release_consumer"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      SHIPMENT_RELEASE_SHA256: aaf7da963b3237e318d1e376e12f8c58c9e934b7f43880b6037784ca98901df6
-      SHIPMENT_SOURCE_REVISION: e631e638a4e73f7a8104fababc753f5761fd930c
+      SHIPMENT_RELEASE_SHA256: aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218
+      SHIPMENT_SOURCE_REVISION: 6e2a828464d817194e4ceb14ca44ad5f8ec732c5
       RENDER_GIT_COMMIT: ${{ github.sha }}
       OMP_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
@@ -63,7 +63,7 @@ jobs:
           assert result.returncode == 1
           assert 'Downloaded wheel bytes do not match the accepted release digest' in result.stderr
           assert not (root / '.shipment-runtime').exists()
-          wheel = root / '.shipment-release-inputs' / 'shipment_exception_workspace-0.9.1-py3-none-any.whl'
+          wheel = root / '.shipment-release-inputs' / 'shipment_exception_workspace-0.10.0-py3-none-any.whl'
           assert hashlib.sha256(wheel.read_bytes()).hexdigest() == os.environ['SHIPMENT_RELEASE_SHA256']
           (root / 'result.json').write_text(json.dumps({'wrong_digest_refused': True,
               'runtime_created': False, 'failed_download_bytes_preserved': True}) + '\n', encoding='utf-8')
@@ -86,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: published-v091-linux-consumer
+          name: published-v0100-linux-consumer
           path: |
             ${{ runner.temp }}/release-build/.shipment-release-inputs/*.whl
             ${{ runner.temp }}/release-build/.shipment-release-inputs/build-receipt.json

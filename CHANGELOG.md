@@ -8,6 +8,10 @@ Released versions are described in the [GitHub releases](https://github.com/T92T
 
 - A test that the documents offering the current release name the version in `pyproject.toml`.
 
+### Changed
+
+- The deployment helper installs the released 0.10.0 wheel. This does not update the hosted demo.
+
 ## 0.10.0, December 24, 2026
 
 The database stays at schema version 4, so a workspace at that version needs no migration. The hosted demo reported 0.9.1 on November 11, 2026, and this version does not update it.
