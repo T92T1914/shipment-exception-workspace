@@ -99,6 +99,13 @@ practice or suitability for sensitive logistics data.
   Doubled root text at 390px produces awkward heading wraps and a long page.
   These are synthetic demo controls, without production security or
   comprehensive accessibility acceptance.
+- The accessibility checks are axe scans of eight screen states, a placeholder
+  contrast ratio and one keyboard only journey, all in headless Chrome. They
+  cover part of the ICT Testing Baseline. No screen reader or zoom test has run,
+  and the [accessibility record](ACCESSIBILITY.md) is not a conformance claim.
+  One local run on December 20, 2026 loaded the 390px dark sign in screen
+  without its stylesheet and failed. The cause is unknown and it did not recur
+  in the later local runs.
 - Login admission permits 20 password verifications per normalized identifier
   and 40 globally in each counter's fixed 60 second window. It counts correct
   passwords too and does not reset on success. It is not a failed attempt only

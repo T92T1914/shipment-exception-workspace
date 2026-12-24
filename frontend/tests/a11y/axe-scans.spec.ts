@@ -45,12 +45,13 @@ type Scan = {
   rulesApplied: number;
   violations: Violation[];
   incompleteRules: string[];
+  passedRules: string[];
   baselineTests: string[];
   planted?: 'kept' | 'removed';
 };
 type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>;
 
-function record(results: AxeResults, scan: Omit<Scan, 'rulesApplied' | 'violations' | 'incompleteRules' | 'baselineTests'>): Scan {
+function record(results: AxeResults, scan: Omit<Scan, 'rulesApplied' | 'violations' | 'incompleteRules' | 'passedRules' | 'baselineTests'>): Scan {
   const applied = [...results.passes, ...results.violations, ...results.incomplete];
   return {
     ...scan,
@@ -64,6 +65,7 @@ function record(results: AxeResults, scan: Omit<Scan, 'rulesApplied' | 'violatio
       nodes: v.nodes.map(n => ({ target: n.target.join(' '), html: n.html.slice(0, 240), summary: (n.failureSummary ?? '').slice(0, 400) })),
     })),
     incompleteRules: results.incomplete.map(v => v.id),
+    passedRules: results.passes.map(v => v.id).sort(),
     baselineTests: [...new Set(applied.flatMap(rule => rule.tags.filter(tag => /^TT/.test(tag))))].sort(),
   };
 }
