@@ -1,5 +1,26 @@
 # Application verification and retained release evidence
 
+## v0.10.0 release
+
+The [v0.10.0 Release](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.10.0), published on December 24,
+2026, is tagged at source revision
+`6e2a828464d817194e4ceb14ca44ad5f8ec732c5`.
+Its wheel and source archive were built by
+[`Verify installed workflow` run 51560763600](https://github.com/T92T1914/shipment-exception-workspace/actions/runs/51560763600)
+on that revision. The wheel SHA256 is
+`aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218` and
+the source archive SHA256 is
+`e6edb1cc171c8ec909a55b4bfb8ae3a93f182d31f75c32e3c6436596006963e6`.
+
+| Evidence | Executed result and boundary |
+| --- | --- |
+| Workflow on the tagged revision | All three jobs passed on `ubuntu-24.04` with CPython 3.13.3. The `postgres-installed-app` job used PostgreSQL 18.1, installed the wheel outside the checkout, restarted it, and ran the browser and accessibility tests in headless Chromium. |
+| Released files on Windows x64 | The downloaded files matched `SHA256SUMS.txt`. The wheel was installed with the release lock into a new environment with CPython 3.13.3 and passed `pip check` and the installed restart consumer against a fresh PostgreSQL 18.1 cluster. No browser test ran in this check. |
+
+The schema stays at version 4. The deployment helper and the hosted demo stay on
+v0.9.1. No native backup, restore or outage qualification was repeated, and no
+manual screen reader or zoom test ran.
+
 ## v0.9.1 downloadable package and deployment helper
 
 The [v0.9.1 Release](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.9.1)
