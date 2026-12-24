@@ -2,9 +2,9 @@
 
 Released versions are described in the [GitHub releases](https://github.com/T92T1914/shipment-exception-workspace/releases).
 
-## Unreleased
+## 0.10.0, December 24, 2026
 
-This section covers the accessibility work only.
+The database stays at schema version 4, so a workspace at that version needs no migration. The hosted demo reported 0.9.1 on November 11, 2026, and this version does not update it.
 
 ### Added
 
@@ -13,6 +13,18 @@ This section covers the accessibility work only.
 - A keyboard only journey through create, stale save, refresh, retry and resolve.
 - A contrast assertion for the resolution note placeholder.
 - An [accessibility record](docs/ACCESSIBILITY.md) by ICT Testing Baseline test ID. Its manual tests have not been run.
+- A [software bill of materials](docs/SBOM.md) built from both lock files in the pull request check.
+- A [vulnerability gate](docs/vulnerability-gate.md) on the locked versions, with planted runs that it has to refuse.
+- A [map of SSDF practices](docs/ssdf-evidence.md) to the evidence this repository holds, which claims no attestation.
+- A [threat model](SECURITY.md#threat-model) whose rows name a test or a stated limit.
+- Tests of write route isolation and of retry and reference races, a reference model of the workflow and a check of concurrent histories against it.
+- Two recordings of the automated browser tests in the README.
+
+### Changed
+
+- `opentelemetry-api` moved from 1.45.1 to 1.45.2 and `vite` to 8.3.7.
+- The workflow figure was redrawn, and the project explainer page has new colors and plainer words.
+- The license names Trinidy Farris as the copyright holder.
 
 ### Fixed
 
