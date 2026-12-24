@@ -1,0 +1,94 @@
+# Project rules for the sast-gate job. They are written here, not copied from the
+# Semgrep registry, so a run repeats and no registry license applies. Each rule
+# names a mistake that would matter to this application.
+rules:
+  - id: sql-text-built-from-values
+    languages: [python]
+    severity: ERROR
+    message: SQL text is built from values. Pass values as query parameters.
+    patterns:
+      - pattern-either:
+          - pattern: $CURSOR.execute(f"...", ...)
+          - pattern: $CURSOR.execute("..." % $VALUE, ...)
+          - pattern: $CURSOR.execute("...".format(...), ...)
+          - pattern: $CURSOR.execute("..." + $VALUE, ...)
+          - pattern: $CURSOR.execute($VALUE + "...", ...)
+          - pattern: $CURSOR.executemany(f"...", ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: |
+                      $SQL = f"..."
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "..." + $VALUE
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "..." % $VALUE
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL = "...".format(...)
+                      ...
+                      $CURSOR.execute($SQL, ...)
+                  - pattern: |
+                      $SQL += ...
+                      ...
+                      $CURSOR.execute($SQL, ...)
+
+  - id: python-runs-text-as-code
+    languages: [python]
+    severity: ERROR
+    message: Text is run as code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: python-shell-command
+    languages: [python]
+    severity: ERROR
+    message: A command goes through a shell. Pass a list of arguments instead.
+    pattern-either:
+      - pattern: subprocess.$CALL(..., shell=True, ...)
+      - pattern: os.system(...)
+
+  - id: python-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: Loading this data can run code.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: yaml.load(...)
+
+  - id: react-raw-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Text is written to the page as HTML.
+    pattern-either:
+      - pattern: <$TAG dangerouslySetInnerHTML={...} />
+      - pattern: <$TAG dangerouslySetInnerHTML={...}>...</$TAG>
+      - pattern: $ELEMENT.innerHTML = $VALUE
+      - pattern: $ELEMENT.outerHTML = $VALUE
+      - pattern: $ELEMENT.innerHTML += $VALUE
+      - pattern: $ELEMENT.outerHTML += $VALUE
+      - pattern: $ELEMENT.insertAdjacentHTML(...)
+
+  - id: script-runs-text-as-code
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Text is run as code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: browser-storage-write
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: A value is kept in browser storage, where any script on the origin can read it.
+    pattern-either:
+      - pattern: localStorage.setItem(...)
+      - pattern: sessionStorage.setItem(...)
+      - pattern: window.localStorage.setItem(...)
+      - pattern: window.sessionStorage.setItem(...)
