@@ -15,6 +15,7 @@ FILES = {
     "site/index.html": "index.html",
     "site/style.css": "style.css",
     "site/appearance.js": "appearance.js",
+    "site/favicon.svg": "favicon.svg",
     "docs/assets/workflow-obscur-wide.png": "workflow-obscur-wide.png",
     "docs/assets/workflow-obscur-narrow.png": "workflow-obscur-narrow.png",
     "docs/assets/workflow-obscur-wide.svg": "workflow-obscur-wide.svg",
@@ -55,7 +56,7 @@ class Page(HTMLParser):
 
 def validate(repository: Path) -> None:
     site_files = {p.name for p in (repository / "site").iterdir() if p.is_file()}
-    if site_files != {"index.html", "style.css", "appearance.js"}:
+    if site_files != {"index.html", "style.css", "appearance.js", "favicon.svg"}:
         raise ValueError("Static source allowlist changed; review the new payload explicitly")
     for source in FILES:
         if not (repository / source).is_file():

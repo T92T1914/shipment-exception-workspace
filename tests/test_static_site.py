@@ -62,6 +62,13 @@ class StaticSiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing visitor route"):
                 site.validate(root)
 
+    def test_page_icon_ships_in_the_payload(self):
+        # Without a declared icon a browser asks for /favicon.ico and gets a 404.
+        page = site.Page()
+        page.feed((ROOT / "site/index.html").read_text(encoding="utf-8"))
+        self.assertIn("favicon.svg", page.links)
+        self.assertIn("favicon.svg", site.FILES.values())
+
 
 if __name__ == "__main__":
     unittest.main()
