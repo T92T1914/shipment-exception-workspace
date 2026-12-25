@@ -70,6 +70,8 @@ The `sast-gate` job is not a required check on `main`.
 
 ## Running it
 
+Run it from a checkout. The source archive does not hold the two scanner settings files under `tools`, so a planted run cannot judge there.
+
 Install CodeQL 2.27.7 and Semgrep 1.190.0 outside the project. A planted run needs a new output folder and the command line tools it uses. On Windows, set `PYTHONUTF8=1` first.
 
 ```sh
