@@ -63,7 +63,7 @@
       "file": "src/shipment_workspace/queue_browsing.py",
       "fingerprint": "4b0b7957ceb060b1:1/1",
       "status": "no_flaw",
-      "timestamp": "2026-12-25T13:40:00Z",
+      "timestamp": "2026-12-25T13:33:00Z",
       "reason": "The query is the module constant EXCEPTION_SELECT, WHERE fragments that are all literals and a literal ORDER BY. The search text, status, cursor position, organization ID and limit are all passed as query parameters.",
       "code_path": "src/shipment_workspace/queue_browsing.py, page_for, reached from the queue list route."
     }
