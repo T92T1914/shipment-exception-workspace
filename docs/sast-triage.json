@@ -7,9 +7,10 @@
       "rule": "sql-text-built-from-values",
       "file": "src/shipment_workspace/db.py",
       "fingerprint": "e4470a0c1a11d50b:1/1",
-      "status": "under_investigation",
-      "timestamp": "2026-12-25T07:04:00Z",
-      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T11:50:00Z",
+      "reason": "The query is the module constant EXCEPTION_SELECT joined to a fixed WHERE clause. The constant holds no placeholder for a value of the request. The organization and record IDs are passed as query parameters.",
+      "code_path": "src/shipment_workspace/db.py, exception_record, which the detail, history and write routes in src/shipment_workspace/app.py call."
     },
     {
       "id": "sast-2026-2",
@@ -17,9 +18,10 @@
       "rule": "sql-text-built-from-values",
       "file": "src/shipment_workspace/history_browsing.py",
       "fingerprint": "9bce0dd71caadc59:1/1",
-      "status": "under_investigation",
-      "timestamp": "2026-12-25T07:04:00Z",
-      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T11:50:00Z",
+      "reason": "The WHERE text is joined from two fixed strings, and the second is added only when a decoded cursor is present. The organization ID, record ID, versions and limit are all passed as query parameters.",
+      "code_path": "src/shipment_workspace/history_browsing.py, page_for, reached from the detail and history routes."
     },
     {
       "id": "sast-2026-3",
@@ -27,9 +29,10 @@
       "rule": "sql-text-built-from-values",
       "file": "tools/installed_consumer.py",
       "fingerprint": "622c066bcb1192d5:1/1",
-      "status": "under_investigation",
-      "timestamp": "2026-12-25T07:04:00Z",
-      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T11:50:00Z",
+      "reason": "The only value put into the text is a table name from a tuple of three literals written in the same expression.",
+      "code_path": "tools/installed_consumer.py, business_rows, which reads the disposable database of the installed consumer check."
     },
     {
       "id": "sast-2026-4",
@@ -37,9 +40,10 @@
       "rule": "sql-text-built-from-values",
       "file": "tools/qualify_capacity.py",
       "fingerprint": "ef383dc69564121d:1/1",
-      "status": "under_investigation",
-      "timestamp": "2026-12-25T07:04:00Z",
-      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T11:50:00Z",
+      "reason": "The values put into the text are a table name from a tuple of three literals and one of two literal ORDER BY lists chosen by that name.",
+      "code_path": "tools/qualify_capacity.py, snapshot, a local capacity study tool that reads its own synthetic database."
     },
     {
       "id": "sast-2026-5",
@@ -47,9 +51,10 @@
       "rule": "sql-text-built-from-values",
       "file": "tools/qualify_capacity.py",
       "fingerprint": "9489563fbeb1475a:1/1",
-      "status": "under_investigation",
-      "timestamp": "2026-12-25T07:04:00Z",
-      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T11:50:00Z",
+      "reason": "The text is EXPLAIN in front of a query that the two page_for builders wrote from fixed parts. plans() calls them with fixed parameter names and synthetic values, and the values still go as query parameters.",
+      "code_path": "tools/qualify_capacity.py, plans, through queue_browsing.page_for and history_browsing.page_for."
     }
   ]
 }

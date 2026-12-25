@@ -7,7 +7,7 @@ Released versions are described in the [GitHub releases](https://github.com/T92T
 ### Added
 
 - A test that the documents offering the current release name the version in `pyproject.toml`.
-- A gate on the CodeQL and Semgrep findings. It refuses a finding that has no statement in `docs/sast-triage.json`, and three planted runs have to be refused. The five findings it started with are open investigations that nobody has judged.
+- A [gate](docs/sast-gate.md) on the findings of CodeQL (`github/codeql-action` 4.39.7) and Semgrep 1.190.0. It refuses a finding that has no statement in `docs/sast-triage.json`, and three planted runs have to be refused. The five findings it started with are each marked `no_flaw` with their code path.
 
 ### Changed
 

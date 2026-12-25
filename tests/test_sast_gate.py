@@ -739,3 +739,14 @@ def test_the_job_runs_the_gate_and_requires_exit_status_1_of_every_plant(job):
     assert 'test "$status" -eq 1' in job
     assert ".plant_refused == true" in job
     assert "continue-on-error" not in job and "|| true" not in job
+
+
+@needs_checkout
+@pytest.mark.parametrize("file, setting", [
+    (gate.CODEQL_CONFIG, r"^\s*(query-filters|paths-ignore|paths)\s*:"),
+    (gate.RULES_FILE, r"^\s*paths\s*:"),
+    (".github/workflows/verify.yml", r"--baseline|SEMGREP_BASELINE|--exclude"),
+])
+def test_no_setting_narrows_what_the_scanners_report(file, setting):
+    # The gate judges the reports it is given. It cannot tell that a setting kept a finding out of one.
+    assert not re.search(setting, (ROOT / file).read_text(encoding="utf-8"), re.M)
