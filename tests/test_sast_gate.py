@@ -742,11 +742,23 @@ def test_the_job_runs_the_gate_and_requires_exit_status_1_of_every_plant(job):
 
 
 @needs_checkout
-@pytest.mark.parametrize("file, setting", [
-    (gate.CODEQL_CONFIG, r"^\s*(query-filters|paths-ignore|paths)\s*:"),
-    (gate.RULES_FILE, r"^\s*paths\s*:"),
-    (".github/workflows/verify.yml", r"--baseline|SEMGREP_BASELINE|--exclude"),
-])
-def test_no_setting_narrows_what_the_scanners_report(file, setting):
+def test_the_codeql_settings_hold_nothing_that_narrows_the_reports():
     # The gate judges the reports it is given. It cannot tell that a setting kept a finding out of one.
-    assert not re.search(setting, (ROOT / file).read_text(encoding="utf-8"), re.M)
+    text = (ROOT / gate.CODEQL_CONFIG).read_text(encoding="utf-8")
+    settings = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    assert settings == ["name: sast-gate", "queries:", "  - uses: security-extended", "threat-models:", "  - response"]
+
+
+@needs_checkout
+def test_no_semgrep_rule_leaves_a_path_out():
+    assert not re.search(r"""\bpaths["']?\s*:""", (ROOT / gate.RULES_FILE).read_text(encoding="utf-8"))
+
+
+@needs_checkout
+def test_the_job_passes_semgrep_no_option_that_drops_findings(job):
+    (step,) = [line.split() for line in job.splitlines() if "bin/semgrep\" scan" in line]
+    options = [word for word in step if word.startswith("-")]
+    assert options == ["--metrics=off", "--disable-version-check", "--disable-nosem", "--config",
+                       "--sarif-output", "--json-output"]
+    assert step[-4:] == ["src", "deploy", "tools", "frontend/src"]
+    assert "SEMGREP_BASELINE" not in job

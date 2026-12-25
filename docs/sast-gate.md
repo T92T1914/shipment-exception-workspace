@@ -11,7 +11,7 @@ The check `Verify installed workflow` has a job named `sast-gate`. It runs two s
 | CodeQL | `github/codeql-action` 4.39.7, pinned by commit. It fetched CodeQL 2.27.7 in the run of December 25, 2026. | The `security-extended` suite for Python and for JavaScript with TypeScript, with server responses counted as untrusted input, from [`tools/codeql-config.yml`](../tools/codeql-config.yml). |
 | Semgrep | 1.190.0, installed by the job into a temporary environment | Only the seven project rules in [`tools/semgrep-rules.yml`](../tools/semgrep-rules.yml). No registry rules. |
 
-The scanned folders are `src`, `deploy`, `tools` and `frontend/src`. The built frontend under `src/shipment_workspace/static` is left out, because its source is `frontend/src`. Both reports are SARIF files, a standard JSON format for analysis results. They stay in the job artifact named `sast` for 14 days. Nothing is sent to GitHub code scanning.
+Semgrep and the planted runs scan `src`, `deploy`, `tools` and `frontend/src`. CodeQL in the job reads the whole checkout for those languages, which includes the tests and the frontend configuration, and a finding there needs a statement too. The gate checks that both tools read every source file in the four folders. The built frontend under `src/shipment_workspace/static` is left out of that check, because its source is `frontend/src`. Both reports are SARIF files, a standard JSON format for analysis results. They stay in the job artifact named `sast` for 14 days. Nothing is sent to GitHub code scanning.
 
 ## How a finding meets a statement
 
@@ -40,7 +40,7 @@ It does not cover a change anywhere else, such as a caller that passes in a diff
 
 ## The planted runs
 
-Each run copies the scanned folders into a new directory, edits the copy, runs the tools on it and judges the result. A run succeeds only when the gate exits 1 for the planted defect. The job fails if a planted run exits 0 or 2.
+Each run copies the four folders into a new directory, edits the copy, runs the tools on it and judges the result. The `wrong-rule-triage` run uses Semgrep only. A run succeeds only when the gate exits 1 for the planted defect. The job fails if a planted run exits 0 or 2.
 
 | Run | Plant | What has to happen |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Each run copies the scanned folders into a new directory, edits the copy, runs t
 
 ## What the gate finds today
 
-The first run reported no CodeQL finding and five Semgrep findings, all from the rule for SQL text built from values. Each was read on December 25, 2026 and marked `no_flaw`: the text put into each query is a constant, a literal table or column list, or a query built from fixed parts, and values from a request are passed as query parameters. The statements in [`sast-triage.json`](sast-triage.json) name each code path. They are one maintainer's judgment and have had no second reviewer.
+The first run reported no CodeQL finding and five Semgrep findings, all from the rule for SQL text built from values. Each was read on December 25, 2026 and marked `no_flaw`. The text put into each query is a constant, a literal table or column list, or a query built from fixed parts, and values from a request are passed as query parameters. The statements in [`sast-triage.json`](sast-triage.json) name each code path. They are one maintainer's judgment and have had no second reviewer.
 
 ## What the two tools cannot see
 
@@ -61,7 +61,7 @@ A clean result does not show that the source has no flaw.
 1. CodeQL 2.27.7 does not follow this application's own query path. It loses the search text at `request.query_params` and does not recognize a database connection that comes from a FastAPI dependency. When the real queue query was rewritten as formatted text, only Semgrep reported it. This is why the `sql-format` run adds a route CodeQL can follow, which shows that CodeQL ran and not that it covers the existing routes.
 2. The Semgrep rules match written patterns. The SQL rule does not report the queue query that `queue_browsing.py` joins from fixed parts, so it would not by itself notice every way a value could reach that text.
 3. Neither tool knows who may read or change a record, when a session ends or whether a retry writes twice. The [threat model](../SECURITY.md#threat-model) ties those to tests.
-4. The `tests` folder, the SQL files, the workflow files and the frontend's own tests and configuration are not scanned.
+4. No rule here checks the SQL files or the workflow files. Semgrep does not read the tests or the frontend configuration.
 5. Dependencies are outside this gate. The [vulnerability gate](vulnerability-gate.md) checks them against published advisories.
 
 Measured studies of other code point the same way. Li and others tested seven free or open source static analysis tools on real Java vulnerabilities and found that 70.9 percent stayed undetected even with all seven combined ([ESEC/FSE 2023](https://doi.org/10.1145/3611643.3616262)). Esposito, Falaschi and Falessi tested tools on a synthetic Java codebase and reported high precision with low recall, meaning most reports were right and many vulnerabilities were never reported ([EASE 2024](https://doi.org/10.1145/3661167.3661199)). Neither study measured the versions, rules or languages used here.
@@ -70,13 +70,13 @@ The `sast-gate` job is not a required check on `main`.
 
 ## Running it
 
-Install CodeQL 2.27.7 and Semgrep 1.190.0 outside the project. A planted run needs both command line tools and a new output folder. On Windows, set `PYTHONUTF8=1` first.
+Install CodeQL 2.27.7 and Semgrep 1.190.0 outside the project. A planted run needs a new output folder and the command line tools it uses. On Windows, set `PYTHONUTF8=1` first.
 
 ```sh
 python tools/sast_gate.py --plant sql-format --codeql-cli <codeql> --semgrep-cli <semgrep> --out <new folder>
 ```
 
-Exit status 1 is the expected result. To judge reports that already exist:
+Exit status 1 is the expected result. To judge reports that already exist, keep Semgrep's JSON report beside its SARIF report under the same name, as the job does with `--json-output`. It holds the list of files read, and without it the gate exits 2.
 
 ```sh
 python tools/sast_gate.py --codeql <python.sarif> <javascript.sarif> --semgrep <semgrep.sarif> --triage docs/sast-triage.json --out <folder>

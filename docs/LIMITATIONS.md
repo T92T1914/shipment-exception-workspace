@@ -172,8 +172,9 @@ practice or suitability for sensitive logistics data.
   an advisory is published. A ruleset on `main` has required this check since
   December 19, 2026. The [secure development map](ssdf-evidence.md) lists the
   practices that have no evidence here. Nothing in it is an attestation.
-- The [static analysis gate](sast-gate.md) runs CodeQL 2.27.7 and Semgrep
-  1.190.0 with seven project rules. A clean result does not show that the source
+- The [static analysis gate](sast-gate.md) runs the CodeQL that its pinned
+  action fetches, 2.27.7 on December 25, 2026, and Semgrep 1.190.0 with seven
+  project rules. A clean result does not show that the source
   has no flaw. CodeQL does not follow this application's own query path, neither
   tool checks authorization, session or retry behavior, and each `no_flaw`
   statement is a judgment that no second person has reviewed. The job is not a
