@@ -105,7 +105,7 @@ This guide replaces the one inside the v0.10.0 source archive, which still names
 
 The hosted demo reported v0.10.0 on December 25, 2026, and the
 [hosted record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/hosted-demo.md)
-says what was checked there. This local installation guide and the native
-Windows outage tests say nothing about the hosted demo.
+says what was checked there. Neither this local installation guide nor the
+native Windows outage tests check the hosted demo.
 The package does not promise universal network timeout classification,
 automatic failover, native Linux outage behavior or production reliability.

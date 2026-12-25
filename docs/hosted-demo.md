@@ -16,9 +16,10 @@ creation, conflict, interrupted response, receipt replay and resolution.
 The hosted demo was upgraded to v0.10.0 on December 25, 2026. Its
 [/api/version](https://shipment-employer-demo.onrender.com/api/version) answered with version 0.10.0
 and revision `6e2a828464d817194e4ceb14ca44ad5f8ec732c5`, and `/api/ready`
-answered ready. The provider build log for the deployment names wheel SHA256
-`aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218`, helper
-checkout `1d35f135b04ec3353671ddd2cdc45150ec044177` and no database action.
+answered ready. The deployed helper checkout was
+`1d35f135b04ec3353671ddd2cdc45150ec044177`. The owner reported that the provider
+build log named released wheel `aacee07`, checkout `1d35f13` and no database
+action. That log was not read independently for this record.
 
 The maintained [consumer](../tools/public_demo_browser.cjs) then ran four
 headless journeys against the hosted origin, at 1440 and 390 pixels in light and
@@ -28,11 +29,11 @@ their five history events. The record text, state, versions, names and event
 order match the provisioned fixture, and every record and event time is from
 October 27, 2026.
 
-No business state snapshot was retained just before this upgrade, so the
+No business state snapshot from just before this upgrade was available, so the
 comparison is with the fixture and those times. It does not cover the other
 organization, saved receipts or database tables the reviewer cannot read. The
 reviewer denial checks, the restart check and the database settings below were
-not repeated, so this is not a new acceptance. The October 27 acceptance remains
+not repeated and the service configuration was not compared, so this is not a new acceptance. The October 27 acceptance remains
 the one for v0.9.0.
 
 ## Earlier delivery

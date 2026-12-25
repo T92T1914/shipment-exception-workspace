@@ -10,7 +10,7 @@ Released versions are described in the [GitHub releases](https://github.com/T92T
 
 ### Changed
 
-- The deployment helper installs the released 0.10.0 wheel. This does not update the hosted demo.
+- The deployment helper installs the released 0.10.0 wheel. The hosted demo was upgraded separately on December 25, 2026.
 
 ## 0.10.0, December 24, 2026
 

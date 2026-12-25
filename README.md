@@ -71,7 +71,7 @@ history, then sign out. Do not enter real shipment or personal data.
 
 On December 25, 2026 the hosted demo reported version 0.10.0 at revision
 `6e2a828464d817194e4ceb14ca44ad5f8ec732c5`, and four headless browser journeys
-passed against it. The original v0.9.0 hosted route passed actual HTTPS, reviewer denial, desktop/narrow and
+passed against it. That is not a new acceptance. The original v0.9.0 hosted route passed actual HTTPS, reviewer denial, desktop/narrow and
 provider restart checks on October 27, 2026. The
 [hosted acceptance record](docs/hosted-demo.md) separates those results from
 local staging and the operator walkthrough. Business writes and receipt replay
