@@ -44,7 +44,7 @@ Each run copies the four folders into a new directory, edits the copy, runs the 
 
 | Run | Plant | What has to happen |
 | --- | --- | --- |
-| `sql-format` | Search text is formatted into the queue query, and a new route formats a request parameter into a query | Semgrep reports both queries and CodeQL reports the new route |
+| `sql-format` | Search text is formatted into the queue query, and a new route formats a request parameter into a query | Semgrep reports the queue query and both queries of the new route, one of them kept in a name and ending in a literal, and CodeQL reports the new route |
 | `react-html` | The saved resolution is written to the page with `dangerouslySetInnerHTML` | Semgrep and CodeQL both report it |
 | `wrong-rule-triage` | The formatted queue query, with a `no_flaw` statement filed under another rule | The statement does not clear the finding. The same statement under the right rule does. |
 
@@ -52,14 +52,14 @@ Each run copies the four folders into a new directory, edits the copy, runs the 
 
 ## What the gate finds today
 
-The first run reported no CodeQL finding and five Semgrep findings, all from the rule for SQL text built from values. Each was read on December 25, 2026 and marked `no_flaw`. The text put into each query is a constant, a literal table or column list, or a query built from fixed parts, and values from a request are passed as query parameters. The statements in [`sast-triage.json`](sast-triage.json) name each code path. They are one maintainer's judgment and have had no second reviewer.
+The first run reported no CodeQL finding and five Semgrep findings, all from the rule for SQL text built from values. A sixth appeared the same day, when the SQL rule was widened to a query kept in a name and ending in a literal. It is the queue query of `queue_browsing.py`. Each was read on December 25, 2026 and marked `no_flaw`. The text put into each query is a constant, a literal table or column list, or a query built from fixed parts, and values from a request are passed as query parameters. The statements in [`sast-triage.json`](sast-triage.json) name each code path. They are one maintainer's judgment and have had no second reviewer.
 
 ## What the two tools cannot see
 
 A clean result does not show that the source has no flaw.
 
 1. CodeQL 2.27.7 does not follow this application's own query path. It loses the search text at `request.query_params` and does not recognize a database connection that comes from a FastAPI dependency. When the real queue query was rewritten as formatted text, only Semgrep reported it. This is why the `sql-format` run adds a route CodeQL can follow, which shows that CodeQL ran and not that it covers the existing routes.
-2. The Semgrep rules match written patterns. The SQL rule does not report the queue query that `queue_browsing.py` joins from fixed parts, so it would not by itself notice every way a value could reach that text.
+2. The Semgrep rules match written patterns. Until December 25, 2026 the SQL rule missed a query kept in a name and ending in a literal, which is how the queue query is written. A shape that no pattern names is still missed, such as a query built in one function and run in another.
 3. Neither tool knows who may read or change a record, when a session ends or whether a retry writes twice. The [threat model](../SECURITY.md#threat-model) ties those to tests.
 4. No rule here checks the SQL files or the workflow files. Semgrep does not read the tests or the frontend configuration.
 5. Dependencies are outside this gate. The [vulnerability gate](vulnerability-gate.md) checks them against published advisories.

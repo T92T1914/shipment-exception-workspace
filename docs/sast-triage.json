@@ -55,6 +55,17 @@
       "timestamp": "2026-12-25T11:50:00Z",
       "reason": "The text is EXPLAIN in front of a query that the two page_for builders wrote from fixed parts. plans() calls them with fixed parameter names and synthetic values, and the values still go as query parameters.",
       "code_path": "tools/qualify_capacity.py, plans, through queue_browsing.page_for and history_browsing.page_for."
+    },
+    {
+      "id": "sast-2026-6",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "src/shipment_workspace/queue_browsing.py",
+      "fingerprint": "4b0b7957ceb060b1:1/1",
+      "status": "no_flaw",
+      "timestamp": "2026-12-25T13:40:00Z",
+      "reason": "The query is the module constant EXCEPTION_SELECT, WHERE fragments that are all literals and a literal ORDER BY. The search text, status, cursor position, organization ID and limit are all passed as query parameters.",
+      "code_path": "src/shipment_workspace/queue_browsing.py, page_for, reached from the queue list route."
     }
   ]
 }
