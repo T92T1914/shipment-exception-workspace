@@ -1,0 +1,8 @@
+# CodeQL settings for the sast-gate job and for its planted runs. The plants show
+# that these settings work. They do not show that the job loaded them.
+name: sast-gate
+queries:
+  - uses: security-extended
+# Saved text reaches the browser in a response, so a response counts as untrusted.
+threat-models:
+  - response

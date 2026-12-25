@@ -178,6 +178,9 @@ jobs:
   sast-gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      # Without this, CodeQL reports only on the changed lines of a pull request, and the gate exits 2.
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -186,11 +189,12 @@ jobs:
         with:
           python-version: '3.13.3'
       - name: Start CodeQL on the Python and TypeScript source
+        id: codeql
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: python,javascript-typescript
           build-mode: none
-          queries: security-extended
+          config-file: ./tools/codeql-config.yml
       - name: Run CodeQL and keep the reports here, with nothing sent to code scanning
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
@@ -203,12 +207,33 @@ jobs:
           "$RUNNER_TEMP/semgrep-env/bin/python" -m pip install semgrep==1.190.0
       - name: Run Semgrep with the committed rules
         run: |
-          "$RUNNER_TEMP/semgrep-env/bin/semgrep" scan --metrics=off --disable-version-check --config tools/semgrep-rules.yml --sarif-output "$RUNNER_TEMP/sast/semgrep.sarif" src deploy tools frontend/src
+          "$RUNNER_TEMP/semgrep-env/bin/semgrep" scan --metrics=off --disable-version-check --disable-nosem --config tools/semgrep-rules.yml --sarif-output "$RUNNER_TEMP/sast/semgrep.sarif" --json-output "$RUNNER_TEMP/sast/semgrep.json" src deploy tools frontend/src
       - name: Require a report from each tool and language
         run: |
           for report in codeql/python.sarif codeql/javascript.sarif semgrep.sarif; do
             test -s "$RUNNER_TEMP/sast/$report" || { echo "Missing report: $report"; exit 1; }
           done
+      - name: Gate the findings on the committed triage statements
+        run: |
+          python tools/sast_gate.py --codeql "$RUNNER_TEMP/sast/codeql/python.sarif" "$RUNNER_TEMP/sast/codeql/javascript.sarif" --semgrep "$RUNNER_TEMP/sast/semgrep.sarif" --triage docs/sast-triage.json --out "$RUNNER_TEMP/sast/gate"
+      - name: Planted defects, each must be refused with exit status 1
+        if: ${{ !cancelled() }}
+        env:
+          CODEQL: ${{ steps.codeql.outputs.codeql-path }}
+        run: |
+          failed=0
+          for plant in sql-format react-html wrong-rule-triage; do
+            out="$RUNNER_TEMP/sast/planted-$plant"
+            status=0
+            python tools/sast_gate.py --plant "$plant" --codeql-cli "$CODEQL" --semgrep-cli "$RUNNER_TEMP/semgrep-env/bin/semgrep" --threads 4 --triage docs/sast-triage.json --out "$out" || status=$?
+            if test "$status" -eq 1 && jq -e '.plant_refused == true' "$out/gate.json" > /dev/null; then
+              echo "$plant was refused with exit status 1"
+            else
+              echo "$plant was not refused, exit status $status"
+              failed=1
+            fi
+          done
+          exit "$failed"
       - name: Preserve the static analysis reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
