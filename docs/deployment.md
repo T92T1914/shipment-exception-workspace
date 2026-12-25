@@ -8,8 +8,9 @@ application source `6e2a828464d817194e4ceb14ca44ad5f8ec732c5`, released wheel
 SHA256 `aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218`,
 the separately reviewed helper checkout, and the provider deployment ID.
 The source archive at the v0.10.0 tag still contains the v0.9.1 helper, so deploy
-a later commit of `main` that holds this one. This procedure has not been run
-against the hosted demo. The [hosted record](hosted-demo.md) says what it runs.
+a later commit of `main` that holds this one. The hosted demo moved to this
+wheel on December 25, 2026. The [hosted record](hosted-demo.md) says what was
+checked there and what was not.
 
 For the existing demo, preserve its dedicated database, public origin, visitor
 credential, resource plan and startup command. Schema 4 is unchanged. Since
