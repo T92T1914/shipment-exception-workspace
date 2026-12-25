@@ -10,8 +10,8 @@ nothing here.
 
 A fingerprint is a hash of the flagged lines, of the innermost Python function
 around them with its decorators, and of the lines CodeQL names as sources of the
-value. It stays the same when the function moves and changes when any of those
-lines or their indentation within the function change. Copies that hash alike are
+value. It stays the same when the function moves up or down its file and changes
+when any of those lines or their indentation within the function change. Copies that hash alike are
 numbered 1/2 and 2/2, so adding or removing a copy reopens the others. A change
 anywhere else does not reopen a finding, such as a caller that passes in another
 value or a check dropped from an outer function. In TypeScript, and in Python
@@ -19,8 +19,8 @@ outside a function, only the flagged lines and the sources count.
 
 Exit status 0 means the gate passed. Exit status 1 means it refused at least one
 finding. Exit status 2 means it could not judge, because a report is missing,
-a scanner did not read every source file or did not run a rule the gate relies
-on, or the triage file is not valid.
+a scanner did not read every source file, did not run a rule the gate relies on
+or reported only on changed lines, or the triage file is not valid.
 
 With --plant the gate copies the source into the output folder, puts a known
 defect into the copy, runs the scanners on it and judges what they report. Then
@@ -31,6 +31,7 @@ still means the gate could not judge.
 
 import argparse
 import ast
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -220,6 +221,10 @@ def codeql_findings(paths, root, languages):
     findings, read, rules = [], set(), set()
     for path in paths:
         run = report_run(path, "CodeQL", "codeql")
+        partial = run.get("properties", {}).get("incrementalMode")
+        if partial:
+            # On a pull request the CodeQL action reports only on the changed lines, unless told not to.
+            raise CannotJudge(f"{path} covers only part of the source, its incrementalMode is {partial}")
         rules |= rules_run(run)
         for note in notifications(run):
             if note["descriptor"]["id"].endswith("/successfully-extracted-files"):
@@ -261,9 +266,14 @@ def semgrep_findings(path, root):
         raise CannotJudge(f"semgrep could not read all of the source: {json.dumps(details['errors'])[:1500]}")
     require_coverage("semgrep", details["paths"]["scanned"], root, SUFFIXES["python"] + SUFFIXES["javascript"])
     findings = read_results(run, "semgrep", root, bare)
-    listed = {(bare(r["check_id"]), r["path"].replace("\\", "/"), r["start"]["line"], r["start"]["col"])
-              for r in details["results"]}
-    lost = sorted(listed - {(f.rule, f.file, f.line, f.column) for f in findings})
+    kept = set()
+    for entry in run["results"]:
+        file, region = place(entry["locations"][0]["physicalLocation"], root)
+        kept.add((bare(entry["ruleId"]), file, region["startLine"], region.get("startColumn"),
+                  region.get("endLine", region["startLine"]), region.get("endColumn")))
+    listed = {(bare(r["check_id"]), r["path"].replace("\\", "/"), r["start"]["line"], r["start"]["col"],
+               r["end"]["line"], r["end"]["col"]) for r in details["results"]}
+    lost = sorted(listed - kept)
     if lost:
         raise CannotJudge(f"{companion.name} lists findings that {path.name} does not: {lost}")
     return findings
@@ -605,7 +615,8 @@ def main(argv=None):
     except Exception as error:
         # Python exits 1 on an error nobody caught, and 1 is also how the gate says
         # refused. A failed import still exits 1, so the job reads gate.json as well.
-        print(f"The gate could not judge.\n{type(error).__name__}: {error}")
+        with contextlib.suppress(Exception):
+            print(f"The gate could not judge.\n{type(error).__name__}: {error}")
         return 2
     return report["exit_status"]
 

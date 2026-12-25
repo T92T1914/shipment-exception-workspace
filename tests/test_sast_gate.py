@@ -51,7 +51,7 @@ def result(rule, file, first, last=None, **extra):
 CODEQL_RULES = ["py/sql-injection", "py/log-injection", "js/xss", "js/log-injection"]
 
 
-def codeql_sarif(files, results=(), rules=CODEQL_RULES, successful=True, notes=()):
+def codeql_sarif(files, results=(), rules=CODEQL_RULES, successful=True, notes=(), properties=()):
     """CodeQL names the files it read as notifications and keeps its rules in the driver or in extensions."""
     read = [{"descriptor": {"id": "py/diagnostics/successfully-extracted-files"}, "level": "none",
              "message": {"text": ""}, "locations": [location(file, 1)]} for file in files]
@@ -59,7 +59,7 @@ def codeql_sarif(files, results=(), rules=CODEQL_RULES, successful=True, notes=(
         "tool": {"driver": {"name": "CodeQL", "semanticVersion": "2.27.7"},
                  "extensions": [{"name": "codeql/queries", "rules": [{"id": rule} for rule in rules]}]},
         "invocations": [{"executionSuccessful": successful, "toolExecutionNotifications": [*read, *notes]}],
-        "results": list(results),
+        "results": list(results), "properties": {"semmle.formatSpecifier": "sarif-latest", **dict(properties)},
     }]}
 
 
@@ -116,7 +116,9 @@ class Reports:
     def write_semgrep(self, results=(), scanned=ALL_FILES, errors=(), **options):
         write_json(self.semgrep, semgrep_sarif(results, **options))
         listed = [{"check_id": f"tools.{each['ruleId']}", "path": place["artifactLocation"]["uri"],
-                   "start": {"line": place["region"]["startLine"], "col": place["region"]["startColumn"]}}
+                   "start": {"line": place["region"]["startLine"], "col": place["region"]["startColumn"]},
+                   "end": {"line": place["region"].get("endLine", place["region"]["startLine"]),
+                           "col": place["region"]["endColumn"]}}
                   for each in results for place in [each["locations"][0]["physicalLocation"]]]
         write_json(self.semgrep.with_suffix(".json"),
                    {"errors": list(errors), "paths": {"scanned": list(scanned)}, "results": listed})
@@ -206,6 +208,9 @@ def test_a_result_reported_twice_at_one_place_is_one_finding(reports, tree):
         ({"files": [*PYTHON_FILES]}, "did not read 1 source file.*main.tsx"),
         ({"files": [SCREEN, QUEUE, "tools/report.py"]}, "did not read 1 source file.*deploy/build.py"),
         *[({"rules": [r for r in CODEQL_RULES if r != left_out]}, f"did not run {left_out}") for left_out in CODEQL_RULES],
+        # The action writes this on a pull request, where it reports only on the changed lines by default.
+        ({"properties": {"incrementalMode": "diff-informed"}}, "only part of the source.*diff-informed"),
+        ({"properties": {"incrementalMode": "diff-informed,overlay"}}, "only part of the source"),
         ({"results": [{"ruleId": "py/sql-injection", "message": {"text": "nowhere"}}]}, "names no place"),
         ({"results": [result("py/sql-injection", "tools/report.py", 99)]}, "line 99"),
         ({"results": [result("py/sql-injection", "../outside.py", 1)]}, "outside the source"),
@@ -245,8 +250,8 @@ def test_a_semgrep_report_the_gate_cannot_rely_on(reports, tree, options, messag
     (lambda run: run.pop("results"), "no list of results"),
     (lambda run: run["results"].clear(), "lists findings that semgrep.sarif does not"),
     # Another finding on the same line does not stand in for the lost one.
-    (lambda run: run["results"][0]["locations"][0]["physicalLocation"]["region"].update(startColumn=5),
-     "lists findings that semgrep.sarif does not"),
+    *[(lambda run, moved=moved: run["results"][0]["locations"][0]["physicalLocation"]["region"].update(moved),
+       "lists findings that semgrep.sarif does not") for moved in ({"startColumn": 5}, {"endColumn": 12})],
     (lambda run: run["invocations"][0].update(toolConfigurationNotifications=[
         {"descriptor": {"id": "config"}, "level": "error", "message": {"text": "a rule was skipped"}}]),
      "a rule was skipped"),
@@ -638,6 +643,14 @@ def test_main_exits_2_when_there_is_nowhere_to_print(offline, monkeypatch):
     assert gate.main(offline["scan"]) == 2
 
 
+def test_main_exits_2_when_the_reader_of_its_output_is_gone(offline, monkeypatch):
+    def gone(*_args, **_options):
+        raise BrokenPipeError("nobody reads this")
+
+    monkeypatch.setattr("builtins.print", gone)
+    assert gate.main(offline["scan"]) == 2
+
+
 def test_a_reason_the_console_cannot_print_does_not_change_the_exit_status(offline):
     write_json(offline["triage"], document(statement(offline["real"], reason="Fixed list \u2192 no input reaches it.")))
     done = subprocess.run([sys.executable, str(ROOT / "tools/sast_gate.py"), *offline["scan"]], capture_output=True,
@@ -710,6 +723,12 @@ def test_the_planted_runs_scan_the_way_the_job_scans(job, monkeypatch, tmp_path)
     assert f"--codescanning-config={tmp_path / gate.CODEQL_CONFIG}" in create
     assert f"config-file: ./{gate.CODEQL_CONFIG}" in job and "queries:" not in job and "config:" not in job
     assert not [word for word in analyze if word.endswith(".qls") or "threat" in word]
+
+
+@needs_checkout
+def test_the_job_asks_for_the_whole_analysis_on_a_pull_request(job):
+    settings = job[:job.index("steps:")]
+    assert "CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'" in settings
 
 
 @needs_checkout
