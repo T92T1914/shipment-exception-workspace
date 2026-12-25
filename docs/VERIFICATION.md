@@ -19,7 +19,8 @@ the source archive SHA256 is
 
 The schema stays at version 4. At publication the deployment helper and the
 hosted demo were on v0.9.1. The helper on `main` moved to this wheel later the
-same day, and the hosted demo did not move. No native backup, restore or outage
+same day, and the hosted demo moved on December 25, 2026, as the
+[hosted record](hosted-demo.md) describes. No native backup, restore or outage
 qualification was repeated, and no manual screen reader or zoom test ran.
 
 ## v0.9.1 downloadable package and deployment helper

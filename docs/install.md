@@ -103,8 +103,9 @@ The [verification record](https://github.com/T92T1914/shipment-exception-workspa
 
 This guide replaces the one inside the v0.10.0 source archive, which still names v0.9.1.
 
-The hosted demo stays on v0.9.1. The deployment helper on `main` installs
-v0.10.0. Do not infer a hosted upgrade from this local installation guide or
-from native Windows outage tests.
+The hosted demo reported v0.10.0 on December 25, 2026, and the
+[hosted record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/hosted-demo.md)
+says what was checked there. Neither this local installation guide nor the
+native Windows outage tests check the hosted demo.
 The package does not promise universal network timeout classification,
 automatic failover, native Linux outage behavior or production reliability.
