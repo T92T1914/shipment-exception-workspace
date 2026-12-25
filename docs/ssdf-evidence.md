@@ -30,5 +30,5 @@ Practice names are shortened from the framework's titles. Each row names what ex
 | PS.2 Provide a mechanism for verifying software release integrity | Releases carry a checksum and no signature or provenance attestation. |
 | PW.2 Review the software design | No second reviewer exists. |
 | PW.6 Configure the compilation and build processes | No build hardening settings are recorded. |
-| PW.7 Review and analyze human readable code | The `sast-gate` job runs CodeQL and Semgrep and keeps their reports. It fails on no finding yet and nobody has triaged them, so this is not counted as evidence. No second reviewer reads the code. |
+| PW.7 Review and analyze human readable code | The `sast-gate` job runs CodeQL and Semgrep and refuses a finding with no statement in [`sast-triage.json`](sast-triage.json). The five findings on `main` are open investigations. Nobody has judged them, so this is not counted as evidence. No second reviewer reads the code. |
 | RV.3 Analyze vulnerabilities to identify root causes | No process exists. The one finding so far was triaged for reachability and not for how the package came to hold the flaw. |

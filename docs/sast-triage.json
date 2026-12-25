@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "statements": [
+    {
+      "id": "sast-2026-1",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "src/shipment_workspace/db.py",
+      "fingerprint": "e4470a0c1a11d50b:1/1",
+      "status": "under_investigation",
+      "timestamp": "2026-12-25T07:04:00Z",
+      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+    },
+    {
+      "id": "sast-2026-2",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "src/shipment_workspace/history_browsing.py",
+      "fingerprint": "9bce0dd71caadc59:1/1",
+      "status": "under_investigation",
+      "timestamp": "2026-12-25T07:04:00Z",
+      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+    },
+    {
+      "id": "sast-2026-3",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "tools/installed_consumer.py",
+      "fingerprint": "622c066bcb1192d5:1/1",
+      "status": "under_investigation",
+      "timestamp": "2026-12-25T07:04:00Z",
+      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+    },
+    {
+      "id": "sast-2026-4",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "tools/qualify_capacity.py",
+      "fingerprint": "ef383dc69564121d:1/1",
+      "status": "under_investigation",
+      "timestamp": "2026-12-25T07:04:00Z",
+      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+    },
+    {
+      "id": "sast-2026-5",
+      "tool": "semgrep",
+      "rule": "sql-text-built-from-values",
+      "file": "tools/qualify_capacity.py",
+      "fingerprint": "9489563fbeb1475a:1/1",
+      "status": "under_investigation",
+      "timestamp": "2026-12-25T07:04:00Z",
+      "reason": "The first run of the scanner reported it on December 24, 2026. Nobody has judged it yet."
+    }
+  ]
+}
