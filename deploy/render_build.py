@@ -1,4 +1,4 @@
-"""Install the reviewed Shipment v0.9.1 wheel for one native Render build.
+"""Install the reviewed Shipment v0.10.0 wheel for one native Render build.
 
 Supply the published wheel digest and its accepted application revision.
 This helper never connects to PostgreSQL or provisions application data.
@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import venv
 
 
-VERSION = "0.9.1"
+VERSION = "0.10.0"
 WHEEL = f"shipment_exception_workspace-{VERSION}-py3-none-any.whl"
 WHEEL_URL = f"https://github.com/T92T1914/shipment-exception-workspace/releases/download/v{VERSION}/" + WHEEL
 LOCK_LF_SHA256 = "4820aa0a93c1e5cfb426d3e14029da0fb9155a397dd9e053577f527640c93716"
