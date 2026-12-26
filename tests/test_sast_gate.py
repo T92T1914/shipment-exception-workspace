@@ -29,7 +29,7 @@ QUEUE = "src/shipment_workspace/queue_browsing.py"
 SCREEN = "frontend/src/main.tsx"
 SQL_RULE = "sql-text-built-from-values"
 RULE_IDS = (SQL_RULE, "react-raw-html", "python-shell-command")
-# The source archive of a release holds the tests and not the workflows or the triage file.
+# The source archive of a release holds the tests and not the workflows.
 needs_checkout = pytest.mark.skipif(not (ROOT / ".github").is_dir(), reason="a source archive holds no workflow")
 
 
