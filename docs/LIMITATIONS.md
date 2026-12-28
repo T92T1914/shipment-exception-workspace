@@ -169,9 +169,16 @@ practice or suitability for sensitive logistics data.
   `not_affected` statement is a judgment with its reason and not a proof, and
   the tests behind it check only the conditions the statement names. The gate
   runs when a commit is pushed. It can turn red later with no new commit when
-  an advisory is published, and `main` has no rule that requires it. The
-  [secure development map](ssdf-evidence.md) lists the practices that have no
-  evidence here. Nothing in it is an attestation.
+  an advisory is published. A ruleset on `main` has required this check since
+  December 19, 2026. The [secure development map](ssdf-evidence.md) lists the
+  practices that have no evidence here. Nothing in it is an attestation.
+- The [static analysis gate](sast-gate.md) runs the CodeQL that its pinned
+  action fetches, 2.27.7 on December 25, 2026, and Semgrep 1.190.0 with seven
+  project rules. A clean result does not show that the source
+  has no flaw. CodeQL does not follow this application's own query path, neither
+  tool checks authorization, session or retry behavior, and each `no_flaw`
+  statement is a judgment that no second person has reviewed. The job is not a
+  required check on `main`.
 
 ## Evidence boundaries
 
