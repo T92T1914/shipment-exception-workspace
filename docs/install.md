@@ -1,19 +1,19 @@
-# Run the installed v0.10.0 application locally
+# Run the installed v0.11.0 application locally
 
 The wheel contains the Python application, built React frontend, schema and third party notices. Running it needs Python and PostgreSQL. It does not need Node, npm, a frontend build or a Vite development server.
 
 The directly qualified local combination is Windows x64, CPython 3.13.3 and PostgreSQL 18.1. The Python dependency lock remains pinned. Other environments need their own execution evidence. Source building and the separately configured public reviewer deployment have different prerequisites.
 
-Obtain `shipment_exception_workspace-0.10.0-py3-none-any.whl`, `requirements-lock.txt` and the corresponding checksum file from the [repository releases](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.10.0). The release notes identify executed checks and the selected package bytes. The source distribution supplies source, frontend code, guides and tests. Compare the selected asset names and SHA256 values before installation. A matching checksum identifies bytes, not a trustworthy publisher.
+Obtain `shipment_exception_workspace-0.11.0-py3-none-any.whl`, `requirements-lock.txt` and the corresponding checksum file from the [repository releases](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.11.0). The release notes identify executed checks and the selected package bytes. The source distribution supplies source, frontend code, guides and tests. Compare the selected asset names and SHA256 values before installation. A matching checksum identifies bytes, not a trustworthy publisher.
 
 ## A fresh local workspace
 
 Use a new environment outside a checkout and a dedicated empty PostgreSQL database. Create that database and an authorized role with your own PostgreSQL administrator first. Do not use a retained acceptance database, another project's database or real logistics data. Keep the connection string private.
 
-Place the selected wheel and lock in `C:\work\shipment-v0.10.0\downloads`, then run these PowerShell commands. Replace the example database connection with your actual dedicated local database. Stop if any command fails.
+Place the selected wheel and lock in `C:\work\shipment-v0.11.0\downloads`, then run these PowerShell commands. Replace the example database connection with your actual dedicated local database. Stop if any command fails.
 
 ```powershell
-$root = 'C:\work\shipment-v0.10.0'
+$root = 'C:\work\shipment-v0.11.0'
 $downloads = Join-Path $root 'downloads'
 $envPath = Join-Path $root 'installed-env'
 $consumer = Join-Path $root 'consumer'
@@ -31,7 +31,7 @@ $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
 & $python -m pip --isolated install -r (Join-Path $downloads 'requirements-lock.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
-& $python -m pip --isolated install --no-deps (Join-Path $downloads 'shipment_exception_workspace-0.10.0-py3-none-any.whl')
+& $python -m pip --isolated install --no-deps (Join-Path $downloads 'shipment_exception_workspace-0.11.0-py3-none-any.whl')
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
 & $python -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Command failed. Stop and inspect before continuing.' }
@@ -71,7 +71,7 @@ Press Ctrl+C in the application terminal to stop the server. Stop PostgreSQL onl
 
 To resume, use the installed environment and the same private database configuration, then run `serve`. Do not initialize, migrate or seed during ordinary restart. Sessions retain their actual expiry and may require another sign in.
 
-Version 0.10.0 continues to use schema 4. An existing schema 4 local workspace needs no migration or reseeding. Install the selected release into another new environment, stop the old application, load the retained database configuration and start the new application. Preserve its original credentials and records. Do not run `seed` as an upgrade or password reset command.
+Version 0.11.0 continues to use schema 4. An existing schema 4 local workspace needs no migration or reseeding. Install the selected release into another new environment, stop the old application, load the retained database configuration and start the new application. Preserve its original credentials and records. Do not run `seed` as an upgrade or password reset command.
 
 An older schema 1, 2 or 3 needs an explicit stopped application migration to schema 4. Preserve a private database backup first, install into a new environment, load that dedicated database's retained configuration, then run:
 
@@ -95,13 +95,9 @@ verified session and current permissions still allow that intent. If session
 verification fails, the interface clears private state and retires that local
 retry. Signing back in does not automatically submit a business action.
 
-The released source revision is 6e2a828464d817194e4ceb14ca44ad5f8ec732c5.
-The wheel SHA256 is
-`aacee07cd4df3f653dc4bffdf69601ef195445a9383f8fd14898ac2c608d7218`.
-The [`Verify installed workflow` run](https://github.com/T92T1914/shipment-exception-workspace/actions/runs/51560763600) on that revision built it.
-The [verification record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/VERIFICATION.md) gives the checks and their limits.
-
-This guide replaces the one inside the v0.10.0 source archive, which still names v0.9.1.
+The [release notes](https://github.com/T92T1914/shipment-exception-workspace/releases/tag/v0.11.0) give the source
+revision, the run that built the files and their limits. `SHA256SUMS.txt` in the
+release gives the digests.
 
 The hosted demo reported v0.10.0 on December 25, 2026, and the
 [hosted record](https://github.com/T92T1914/shipment-exception-workspace/blob/main/docs/hosted-demo.md)

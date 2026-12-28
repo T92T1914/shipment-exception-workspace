@@ -2,12 +2,15 @@
 
 Released versions are described in the [GitHub releases](https://github.com/T92T1914/shipment-exception-workspace/releases).
 
-## Unreleased
+## 0.11.0, December 28, 2026
+
+The application code and the locked dependencies are the same as in 0.10.0, so the screens behave as before. The database stays at schema version 4.
 
 ### Added
 
 - A test that the documents offering the current release name the version in `pyproject.toml`.
 - A [gate](docs/sast-gate.md) on the findings of CodeQL (`github/codeql-action` 4.39.7) and Semgrep 1.190.0. It refuses a finding that has no statement in `docs/sast-triage.json`, and three planted runs have to be refused. The five findings it started with are each marked `no_flaw` with their code path. The rule for SQL text now also reports a query kept in a name and ending in a literal, which added a sixth statement for the queue query.
+- The source archive holds the two scanner settings files that a planted run needs.
 
 ### Changed
 
