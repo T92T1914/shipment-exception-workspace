@@ -432,7 +432,10 @@ router = APIRouter()
 @router.get("/api/exceptions/search")
 def search(text: str):
     with connect("postgresql://planted.invalid/none") as conn:
-        return conn.execute(f"SELECT id FROM shipment_exceptions WHERE reference='{text}'").fetchall()
+        found = conn.execute(f"SELECT id FROM shipment_exceptions WHERE reference='{text}'").fetchall()
+        # A query kept in a name and ending in a literal, a shape the Semgrep rule once missed.
+        joined = "SELECT id FROM shipment_exceptions WHERE summary='" + text + "'"
+        return found + conn.execute(joined).fetchall()
 """,
 )
 # The saved resolution written to the page as HTML.
@@ -443,12 +446,14 @@ RESOLUTION = Edit(
 )
 PAGE_FOUND = Expected("semgrep", SQL_RULE, QUEUE, "e.summary ILIKE '%%{q}%%'")
 ROUTE_TEXT = "WHERE reference='{text}'"
+JOINED_TEXT = "conn.execute(joined)"
 HTML_TEXT = "__html: current.resolution"
 
 PLANTS = {
     "sql-format": Plant(
         edits=(PAGE_QUERY, SEARCH_ROUTE),
         expected=(PAGE_FOUND, Expected("semgrep", SQL_RULE, QUEUE, ROUTE_TEXT),
+                  Expected("semgrep", SQL_RULE, QUEUE, JOINED_TEXT),
                   Expected("codeql", "py/sql-injection", QUEUE, ROUTE_TEXT)),
         language="python",
     ),

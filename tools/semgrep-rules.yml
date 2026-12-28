@@ -24,6 +24,11 @@ rules:
                       $SQL = "..." + $VALUE
                       ...
                       $CURSOR.execute($SQL, ...)
+                  # A concatenation that ends in a literal, such as a closing quote.
+                  - pattern: |
+                      $SQL = $VALUE + "..."
+                      ...
+                      $CURSOR.execute($SQL, ...)
                   - pattern: |
                       $SQL = "..." % $VALUE
                       ...
