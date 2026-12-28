@@ -2,7 +2,9 @@
 
 Released versions are described in the [GitHub releases](https://github.com/T92T1914/shipment-exception-workspace/releases).
 
-## Unreleased
+## 0.11.0, December 28, 2026
+
+The application code and the locked dependencies are the same as in 0.10.0, so the screens behave as before. The database stays at schema version 4.
 
 ### Added
 
